@@ -1,24 +1,1522 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WebToCode</title>
-  <style>
-    body {
-      margin: 0;
-      background: #030b07;
-      color: #42f59e;
-      display: grid;
-      place-content: center;
-      min-height: 100vh;
-      text-align: center;
-      font-family: Arial, sans-serif;
-    }
-  </style>
+  <title>WebToCode: যেকোনো ওয়েবসাইট বদলে যাক ক্লিন কোডে</title>
+  <meta name="description" content="Paste a link and get the page, or the whole website, back as tidy HTML and CSS, or as Next.js with Tailwind, that you can read, change and keep.">
+  <link rel="icon" href="assets/images/mark.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="/css/home.css">
+  <script type="module" src="/js/home.js"></script>
 </head>
-<body>
-  <h1>WebToCode</h1>
-  <p>Coming Soon</p>
+<body id="top">
+  <div class="content">
+    <div class="stack stack-2">
+      <div class="content content-2">
+        <div class="media media-2"><img class="image" src="assets/images/canvas-preview.png" alt="" width="1440" height="900"></div>
+      </div>
+
+      <!-- Header -->
+      <header class="header">
+        <div class="header-content header-content-2">
+          <div class="ssr-variant">
+            <div class="header-stack">
+              <div class="header-row header-row-2">
+                <div class="common-content common-content-2">
+                  <a class="link link-2" aria-label="WebToCode হোম" href="#top">
+                    <div class="common-media common-media-2">
+                      <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient x1="0" y1="0" x2=".8" y2="1" id="brand1"><stop stop-color="#9affce"/><stop offset=".53" stop-color="#2ef58e"/><stop offset="1" stop-color="#0ca563"/></linearGradient></defs><g fill="url(#brand1)"><path d="M1 5h5.7l3.7 15.4L14.1 10H18l3.7 10.4L25.4 5H31l-6.4 22h-5.4L16 18l-3.2 9H7.4z"/><path d="M16 1q.9 3.5 4.5 4.5Q17 6.2 16 10q-.9-3.8-4.5-4.5Q15 4.5 16 1Z"/></g></svg>
+                    </div>
+                    <div class="common-stack common-stack-2"><p class="common-text common-text-2" dir="auto">WebToCode</p></div>
+                  </a>
+                </div>
+                <div class="header-row header-row-3">
+                  <div class="common-content common-content-2">
+                    <a class="header-link" href="#how">
+                      <div class="common-stack common-stack-2"><p class="header-text" dir="auto">যেভাবে কাজ করে</p></div>
+                      <div class="header-shape"></div>
+                    </a>
+                  </div>
+                  <div class="common-content common-content-2">
+                    <a class="header-link" href="#features">
+                      <div class="common-stack common-stack-2"><p class="header-text" dir="auto">সুবিধা</p></div>
+                      <div class="header-shape"></div>
+                    </a>
+                  </div>
+                  <div class="common-content common-content-2">
+                    <a class="header-link" href="#faq">
+                      <div class="common-stack common-stack-2"><p class="header-text" dir="auto">জিজ্ঞাসা</p></div>
+                      <div class="header-shape"></div>
+                    </a>
+                  </div>
+                  <div class="common-content common-content-2">
+                    <a class="header-link" href="#pricing">
+                      <div class="common-stack common-stack-2"><p class="header-text" dir="auto">মূল্য</p></div>
+                      <div class="header-shape"></div>
+                    </a>
+                  </div>
+                </div>
+                <div class="header-row header-row-4">
+                  <div class="header-content header-content-3">
+                    <a class="link link-3" tabindex="0" href="/account">
+                      <div class="common-stack common-stack-2"><p class="common-text common-text-4" dir="auto">শুরু করুন</p></div>
+                    </a>
+                  </div>
+                </div>
+                <span class="lang-switch" role="group" aria-label="ভাষা / Language">
+                  <button class="header-button header-button-2" type="button" lang="bn" aria-pressed="true">বাংলা</button>
+                  <button class="header-button header-button-3" type="button" lang="en" aria-pressed="false">EN</button>
+                </span>
+                <div class="account"><a class="account-sign-in" href="/sign-in?mode=sign-in">লগইন</a></div>
+                <div class="header-row header-row-5" tabindex="0" role="button" aria-label="মেনু" aria-expanded="false">
+                  <div class="common-media common-media-3">
+                    <svg class="header-icon" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5h18M3 12h18M3 19h18" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div class="content content-3"><div class="shape shape-2"></div>
+        <div class="common-stack common-stack-3">
+          <div class="stack stack-3">
+            <div class="stack stack-4">
+              <div class="content content-4">
+                <a class="button button-3" href="#features">
+                  <div class="row row-2">
+                    <div class="common-stack common-stack-2"><p class="text" dir="auto">নতুন</p></div>
+                  </div>
+                  <div class="common-stack common-stack-2"><p class="text-2" dir="auto">এখন পুরো ওয়েবসাইট একসঙ্গে কনভার্ট করা যায়</p></div>
+                  <div class="media media-3">
+                    <svg class="icon-4" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12h18m0 0l-8.5-8.5M21 12l-8.5 8.5" />
+                    </svg>
+                  </div>
+                </a>
+              </div>
+              <div class="common-stack common-stack-3">
+                <div class="stack stack-5"><h1 class="title" dir="auto">
+                  <span class="hero-line">
+  <span class="hero-ink hero-ink-2">যেকোনো ওয়েবসাইট</span>
+</span>
+                  <span class="hero-line">
+  <span class="hero-ink hero-ink-2">বদলে যাক</span>
+  <span class="hero-star" aria-hidden="true">
+    <span class="sgstar-glow"></span>
+    <svg class="sgstar-shape" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient x1="0" y1="0" x2="1" y2="1" id="sgR36tkj5aelp">
+          <stop offset="0" stop-color="color-mix(in srgb, #2ef58e 55%, #ffffff)" />
+          <stop offset="0.55" stop-color="#2ef58e" />
+          <stop offset="1" stop-color="color-mix(in srgb, #2ef58e 50%, #000000)" />
+        </linearGradient>
+      </defs>
+      <path d="M50 2 C54 34 66 46 98 50 C66 54 54 66 50 98 C46 66 34 54 2 50 C34 46 46 34 50 2Z" fill="url(#sgR36tkj5aelp)" />
+    </svg>
+    <i class="sgstar-dot sgstar-dot-2"></i>
+    <i class="sgstar-dot sgstar-dot-3"></i>
+    <i class="sgstar-dot sgstar-dot-4"></i>
+    <i class="sgstar-dot sgstar-dot-5"></i>
+    <i class="sgstar-dot sgstar-dot-6"></i>
+    <i class="sgstar-dot sgstar-dot-7"></i>
+    <i class="sgstar-dot sgstar-dot-8"></i>
+    <i class="sgstar-dot sgstar-dot-9"></i>
+    <i class="sgstar-dot sgstar-dot-10"></i>
+    <i class="sgstar-dot sgstar-dot-11"></i>
+    <i class="sgstar-dot sgstar-dot-12"></i>
+    <i class="sgstar-dot sgstar-dot-13"></i>
+  </span>
+  <span class="hero-ink hero-ink-hero-green">ক্লিন কোডে</span>
+</span>
+                </h1></div>
+              </div>
+              <div class="stack stack-6"><p class="text-3" dir="auto">লিংক দিন, পেয়ে যান গোছানো HTML ও CSS, অথবা Tailwind সহ Next.js।</p></div>
+              <div class="stack stack-7">
+                <div class="row row-3">
+                  <a class="hero-start" href="/account">
+                    <span class="label">শুরু করুন</span>
+                    <i class="grid grid-2">
+                      <svg class="icon-2" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12h18m0 0l-8.5-8.5M21 12l-8.5 8.5" />
+                      </svg>
+                    </i>
+                  </a>
+                  <div class="ssr-variant">
+                    <div class="content content-5">
+                      <a class="button button-4" href="#how" tabindex="0">
+                        <div class="common-stack common-stack-4"><p class="common-text common-text-6" dir="auto">কীভাবে কাজ করে</p></div>
+                      </a>
+                      <a class="button button-5" href="#how" tabindex="0">
+                        <div class="common-stack common-stack-2"><p class="common-text common-text-6" dir="auto">কীভাবে কাজ করে</p></div>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                <div class="common-content common-content-2">
+                  <div class="row row-4">
+                    <div class="stack stack-8">
+                      <div class="common-stack common-stack-2"><p class="text-4" dir="auto">বিনামূল্যে শুরু করুন। কোনো কার্ড লাগবে না।</p></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="stack stack-9">
+            <div class="stack stack-10">
+              <div class="stack stack-11">
+                <div class="ssr-variant">
+                  <div class="common-content common-content-3">
+                    <div class="stack stack-12">
+                      <div class="stack stack-13">
+                        <div class="common-stack common-stack-3">
+                          <div class="stack stack-5"><h2 id="who" class="subtitle subtitle-2" dir="auto">পুরো ডিজাইনের</h2></div>
+                          <div class="stack stack-5"><h2 class="subtitle subtitle-3" dir="auto">সব ফাইল একসঙ্গে</h2></div>
+                        </div>
+                        <div class="stack stack-14"><p class="text-5" dir="auto">কিছু ইনস্টল করতে হয় না, সরাসরি ব্রাউজারেই ওপেন হয়।</p></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="ssr-variant">
+                  <div class="content content-6">
+                    <div class="card card-2">
+                      <div class="card-stack card-stack-3">
+                        <div class="card-stack card-stack-4">
+                          <div class="card-stack card-stack-5">
+                            <div class="card-stack card-stack-6"><h3 class="card-title card-title-2" dir="auto">কোড পড়তে সহজ, এডিট করতেও</h3></div>
+                            <div class="card-stack card-stack-8">
+                              <div class="card-card card-card-4">
+                                <div class="card-row card-row-3">
+                                  <div class="common-media common-media-5">
+                                    <svg class="card-icon card-icon-4" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                        <path d="M20 20H4V4" />
+                                        <path d="M4 16.5L12 9l3 3l4.5-4.5" />
+                                      </g>
+                                    </svg>
+                                  </div>
+                                </div>
+                                <div class="card-stack card-stack-9"><p class="card-text card-text-5" dir="auto">Class-এর নাম দেখেই কাজ বোঝা যায়</p></div>
+                              </div>
+                              <div class="card-card card-card-4">
+                                <div class="card-row card-row-3">
+                                  <div class="common-media common-media-5">
+                                    <svg class="card-icon card-icon-4" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                        <path fill="currentColor" d="M17 12.5a.5.5 0 1 0 0-1a.5.5 0 0 0 0 1m-5 0a.5.5 0 1 0 0-1a.5.5 0 0 0 0 1m-5 0a.5.5 0 1 0 0-1a.5.5 0 0 0 0 1" />
+                                        <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2S2 6.477 2 12c0 1.821.487 3.53 1.338 5L2.5 21.5l4.5-.838A9.96 9.96 0 0 0 12 22" />
+                                      </g>
+                                    </svg>
+                                  </div>
+                                </div>
+                                <div class="card-stack card-stack-9"><p class="card-text card-text-5" dir="auto">প্রতিটি Section-এ কমেন্ট লেখা থাকে</p></div>
+                              </div>
+                              <div class="card-card card-card-4">
+                                <div class="card-row card-row-3">
+                                  <div class="common-media common-media-5">
+                                    <svg class="card-icon card-icon-4" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                      <path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" d="M8 15c4.875 0 7-2.051 7-7c0 4.949 2.11 7 7 7c-4.89 0-7 2.11-7 7c0-4.89-2.125-7-7-7ZM2 6.5c3.134 0 4.5-1.318 4.5-4.5c0 3.182 1.357 4.5 4.5 4.5c-3.143 0-4.5 1.357-4.5 4.5c0-3.143-1.366-4.5-4.5-4.5Z" />
+                                    </svg>
+                                  </div>
+                                </div>
+                                <div class="card-stack card-stack-9"><p class="card-text card-text-5" dir="auto">বিভিন্ন স্ক্রিন সাইজের জন্য স্টাইলসহ</p></div>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="card-stack card-stack-10">
+                            <div class="card-stack card-stack-11">
+                              <div class="card-row card-row-4">
+                                <div class="card-stack card-stack-2"><p class="card-text card-text-7" dir="auto">মূল ডিজাইনের সঙ্গে মিল</p></div>
+                                <div class="card-stack card-stack-2"><p class="card-text card-text-8" dir="auto">উদাহরণ</p></div>
+                              </div>
+                              <div class="card-stack card-stack-12">
+                                <div class="card-card card-card-5">
+                                  <div class="common-media common-media-2">
+                                    <svg class="card-icon card-icon-5" viewBox="0 0 36 36">
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e8ea" stroke-width="4" />
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#1fb865" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.24777960769379" stroke-dashoffset="0.9" />
+                                    </svg>
+                                  </div>
+                                  <div class="card-stack card-stack-9"><p class="card-text card-text-9" dir="auto">Wide</p></div>
+                                  <div class="card-stack card-stack-2"><p class="card-text card-text-10" dir="auto">৯৯%</p></div>
+                                </div>
+                                <div class="card-card card-card-5">
+                                  <div class="common-media common-media-2">
+                                    <svg class="card-icon card-icon-5" viewBox="0 0 36 36">
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e8ea" stroke-width="4" />
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#1fb865" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.24777960769379" stroke-dashoffset="0.9" />
+                                    </svg>
+                                  </div>
+                                  <div class="card-stack card-stack-9"><p class="card-text card-text-9" dir="auto">Desktop</p></div>
+                                  <div class="card-stack card-stack-2"><p class="card-text card-text-10" dir="auto">৯৯%</p></div>
+                                </div>
+                                <div class="card-card card-card-5">
+                                  <div class="common-media common-media-2">
+                                    <svg class="card-icon card-icon-5" viewBox="0 0 36 36">
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e8ea" stroke-width="4" />
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#1fb865" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.24777960769379" stroke-dashoffset="1.9" />
+                                    </svg>
+                                  </div>
+                                  <div class="card-stack card-stack-9"><p class="card-text card-text-9" dir="auto">Tablet</p></div>
+                                  <div class="card-stack card-stack-2"><p class="card-text card-text-10" dir="auto">৯৮%</p></div>
+                                </div>
+                                <div class="card-card card-card-5">
+                                  <div class="common-media common-media-2">
+                                    <svg class="card-icon card-icon-5" viewBox="0 0 36 36">
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e8ea" stroke-width="4" />
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#1fb865" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.24777960769379" stroke-dashoffset="0.9" />
+                                    </svg>
+                                  </div>
+                                  <div class="card-stack card-stack-9"><p class="card-text card-text-9" dir="auto">Mobile</p></div>
+                                  <div class="card-stack card-stack-2"><p class="card-text card-text-10" dir="auto">৯৯%</p></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card card-3">
+                      <div class="card-stack card-stack-3">
+                        <div class="card-row card-row-7">
+                          <div class="card-stack card-stack-14">
+                            <div class="common-stack common-stack-5"><h3 class="card-title card-title-card-title-2" dir="auto">কোড পড়তে সহজ, এডিট করতেও</h3></div>
+                            <div class="card-stack card-stack-8">
+                              <div class="card-card card-card-card-card-4">
+                                <div class="card-row card-row-3">
+                                  <div class="common-media common-media-5">
+                                    <svg class="card-icon card-icon-4" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                        <path d="M20 20H4V4" />
+                                        <path d="M4 16.5L12 9l3 3l4.5-4.5" />
+                                      </g>
+                                    </svg>
+                                  </div>
+                                </div>
+                                <div class="card-stack card-stack-16"><p class="card-text card-text-5" dir="auto">Class-এর নাম দেখেই কাজ বোঝা যায়</p></div>
+                              </div>
+                              <div class="card-card card-card-card-card-4">
+                                <div class="card-row card-row-3">
+                                  <div class="common-media common-media-5">
+                                    <svg class="card-icon card-icon-4" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5">
+                                        <path fill="currentColor" d="M17 12.5a.5.5 0 1 0 0-1a.5.5 0 0 0 0 1m-5 0a.5.5 0 1 0 0-1a.5.5 0 0 0 0 1m-5 0a.5.5 0 1 0 0-1a.5.5 0 0 0 0 1" />
+                                        <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2S2 6.477 2 12c0 1.821.487 3.53 1.338 5L2.5 21.5l4.5-.838A9.96 9.96 0 0 0 12 22" />
+                                      </g>
+                                    </svg>
+                                  </div>
+                                </div>
+                                <div class="card-stack card-stack-16"><p class="card-text card-text-5" dir="auto">প্রতিটি Section-এ কমেন্ট লেখা থাকে</p></div>
+                              </div>
+                              <div class="card-card card-card-card-card-4">
+                                <div class="card-row card-row-3">
+                                  <div class="common-media common-media-5">
+                                    <svg class="card-icon card-icon-4" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                      <path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" d="M8 15c4.875 0 7-2.051 7-7c0 4.949 2.11 7 7 7c-4.89 0-7 2.11-7 7c0-4.89-2.125-7-7-7ZM2 6.5c3.134 0 4.5-1.318 4.5-4.5c0 3.182 1.357 4.5 4.5 4.5c-3.143 0-4.5 1.357-4.5 4.5c0-3.143-1.366-4.5-4.5-4.5Z" />
+                                    </svg>
+                                  </div>
+                                </div>
+                                <div class="card-stack card-stack-16"><p class="card-text card-text-5" dir="auto">বিভিন্ন স্ক্রিন সাইজের জন্য স্টাইলসহ</p></div>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="card-stack card-stack-17">
+                            <div class="card-stack card-stack-18">
+                              <div class="card-row card-row-4">
+                                <div class="common-stack common-stack-2"><p class="card-text card-text-7" dir="auto">মূল ডিজাইনের সঙ্গে মিল</p></div>
+                                <div class="common-stack common-stack-2"><p class="card-text card-text-8" dir="auto">উদাহরণ</p></div>
+                              </div>
+                              <div class="card-stack card-stack-12">
+                                <div class="card-card card-card-card-card-5">
+                                  <div class="common-media common-media-2">
+                                    <svg class="card-icon card-icon-5" viewBox="0 0 36 36">
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e8ea" stroke-width="4" />
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#1fb865" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.24777960769379" stroke-dashoffset="0.9" />
+                                    </svg>
+                                  </div>
+                                  <div class="card-stack card-stack-16"><p class="card-text card-text-9" dir="auto">Wide</p></div>
+                                  <div class="common-stack common-stack-2"><p class="card-text card-text-10" dir="auto">৯৯%</p></div>
+                                </div>
+                                <div class="card-card card-card-card-card-5">
+                                  <div class="common-media common-media-2">
+                                    <svg class="card-icon card-icon-5" viewBox="0 0 36 36">
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e8ea" stroke-width="4" />
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#1fb865" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.24777960769379" stroke-dashoffset="0.9" />
+                                    </svg>
+                                  </div>
+                                  <div class="card-stack card-stack-16"><p class="card-text card-text-9" dir="auto">Desktop</p></div>
+                                  <div class="common-stack common-stack-2"><p class="card-text card-text-10" dir="auto">৯৯%</p></div>
+                                </div>
+                                <div class="card-card card-card-card-card-5">
+                                  <div class="common-media common-media-2">
+                                    <svg class="card-icon card-icon-5" viewBox="0 0 36 36">
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e8ea" stroke-width="4" />
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#1fb865" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.24777960769379" stroke-dashoffset="1.9" />
+                                    </svg>
+                                  </div>
+                                  <div class="card-stack card-stack-16"><p class="card-text card-text-9" dir="auto">Tablet</p></div>
+                                  <div class="common-stack common-stack-2"><p class="card-text card-text-10" dir="auto">৯৮%</p></div>
+                                </div>
+                                <div class="card-card card-card-card-card-5">
+                                  <div class="common-media common-media-2">
+                                    <svg class="card-icon card-icon-5" viewBox="0 0 36 36">
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#e5e8ea" stroke-width="4" />
+                                      <circle cx="18" cy="18" r="15" fill="none" stroke="#1fb865" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.24777960769379" stroke-dashoffset="0.9" />
+                                    </svg>
+                                  </div>
+                                  <div class="card-stack card-stack-16"><p class="card-text card-text-9" dir="auto">Mobile</p></div>
+                                  <div class="common-stack common-stack-2"><p class="card-text card-text-10" dir="auto">৯৯%</p></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="stack stack-15">
+              <div class="common-stack common-stack-5"><p class="text-6" dir="auto">যেসব প্ল্যাটফর্মে তৈরি ওয়েবসাইট কনভার্ট করতে পারবেন</p></div>
+              <div class="row row-5">
+                <div class="tech">
+                  <ul class="tech-group tech-group-2">
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/wordpress.svg" alt="" height="30">
+                      WordPress
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/react.svg" alt="" height="30">
+                      React
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/shopify.svg" alt="" height="30">
+                      Shopify
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/webflow.svg" alt="" height="30">
+                      Webflow
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/next.svg" alt="" height="30">
+                      Next.js
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/framer.svg" alt="" height="30">
+                      Framer
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/tailwind.svg" alt="" height="30">
+                      Tailwind CSS
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/wix.svg" alt="" height="30">
+                      Wix
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/bootstrap.svg" alt="" height="30">
+                      Bootstrap
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/vue.svg" alt="" height="30">
+                      Vue
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/elementor.svg" alt="" height="30">
+                      Elementor
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/laravel.svg" alt="" height="30">
+                      Laravel
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/angular.svg" alt="" height="30">
+                      Angular
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/astro.svg" alt="" height="30">
+                      Astro
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/svelte.svg" alt="" height="30">
+                      Svelte
+                    </li>
+                  </ul>
+                  <ul class="tech-group tech-group-3" aria-hidden="true">
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/wordpress.svg" alt="" height="30">
+                      WordPress
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/react.svg" alt="" height="30">
+                      React
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/shopify.svg" alt="" height="30">
+                      Shopify
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/webflow.svg" alt="" height="30">
+                      Webflow
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/next.svg" alt="" height="30">
+                      Next.js
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/framer.svg" alt="" height="30">
+                      Framer
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/tailwind.svg" alt="" height="30">
+                      Tailwind CSS
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/wix.svg" alt="" height="30">
+                      Wix
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/bootstrap.svg" alt="" height="30">
+                      Bootstrap
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/vue.svg" alt="" height="30">
+                      Vue
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/elementor.svg" alt="" height="30">
+                      Elementor
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/laravel.svg" alt="" height="30">
+                      Laravel
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/angular.svg" alt="" height="30">
+                      Angular
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/astro.svg" alt="" height="30">
+                      Astro
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/svelte.svg" alt="" height="30">
+                      Svelte
+                    </li>
+                  </ul>
+                  <ul class="tech-group tech-group-3" aria-hidden="true">
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/wordpress.svg" alt="" height="30">
+                      WordPress
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/react.svg" alt="" height="30">
+                      React
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/shopify.svg" alt="" height="30">
+                      Shopify
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/webflow.svg" alt="" height="30">
+                      Webflow
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/next.svg" alt="" height="30">
+                      Next.js
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/framer.svg" alt="" height="30">
+                      Framer
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/tailwind.svg" alt="" height="30">
+                      Tailwind CSS
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/wix.svg" alt="" height="30">
+                      Wix
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/bootstrap.svg" alt="" height="30">
+                      Bootstrap
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/vue.svg" alt="" height="30">
+                      Vue
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/elementor.svg" alt="" height="30">
+                      Elementor
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/laravel.svg" alt="" height="30">
+                      Laravel
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/angular.svg" alt="" height="30">
+                      Angular
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/astro.svg" alt="" height="30">
+                      Astro
+                    </li>
+                    <li class="item item-2">
+                      <img class="image-2" src="assets/images/svelte.svg" alt="" height="30">
+                      Svelte
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="stack stack-18">
+              <div class="stack stack-19">
+                <div class="ssr-variant">
+                  <div class="common-content common-content-3">
+                    <div class="stack stack-12">
+                      <div class="stack stack-13">
+                        <div class="common-stack common-stack-3">
+                          <div class="stack stack-5"><h2 id="how" class="subtitle subtitle-2" dir="auto">মাত্র তিন ধাপে</h2></div>
+                          <div class="stack stack-5"><h2 class="subtitle subtitle-3" dir="auto">পেয়ে যান পুরো কোড</h2></div>
+                        </div>
+                        <div class="stack stack-14"><p class="text-5" dir="auto">আপনি শুধু লিংক দেবেন, বাকিটা WebToCode করবে।</p></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-3">
+                  <div class="ssr-variant">
+                    <div class="content content-7">
+                      <div class="stack stack-20">
+                        <div class="stack stack-21">
+                          <div class="stack stack-22">
+                            <div class="row row-6">
+                              <div class="shape shape-4"></div>
+                              <div class="stack stack-23"><p class="text-7" dir="auto">example.com</p></div>
+                            </div>
+                            <div class="row row-7">
+                              <div class="row row-8">
+                                <div class="stack stack-23"><p class="text-8" dir="auto">Layout</p></div>
+                              </div>
+                              <div class="row row-9">
+                                <div class="stack stack-23"><p class="text-9" dir="auto">রং</p></div>
+                              </div>
+                              <div class="row row-9">
+                                <div class="stack stack-23"><p class="text-9" dir="auto">ছবি</p></div>
+                              </div>
+                              <div class="row row-8">
+                                <div class="stack stack-23"><p class="text-8" dir="auto">Font</p></div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="stack stack-24">
+                          <div class="stack stack-23"><p class="text-10" dir="auto">০১</p></div>
+                          <div class="stack stack-25"><h3 class="subtitle subtitle-4" dir="auto">ওয়েবসাইটের লিংক দিন</h3></div>
+                          <div class="stack stack-25"><p class="text-11" dir="auto">একটি পেজ অথবা পুরো ওয়েবসাইট।</p></div>
+                        </div>
+                      </div>
+                      <div class="stack stack-26">
+                        <div class="stack stack-21">
+                          <div class="stack stack-22">
+                            <div class="row row-6">
+                              <div class="shape shape-4"></div>
+                              <div class="common-stack common-stack-2"><p class="text-7" dir="auto">example.com</p></div>
+                            </div>
+                            <div class="row row-7">
+                              <div class="row row-8">
+                                <div class="common-stack common-stack-2"><p class="text-8" dir="auto">Layout</p></div>
+                              </div>
+                              <div class="row row-9">
+                                <div class="common-stack common-stack-2"><p class="text-9" dir="auto">রং</p></div>
+                              </div>
+                              <div class="row row-9">
+                                <div class="common-stack common-stack-2"><p class="text-9" dir="auto">ছবি</p></div>
+                              </div>
+                              <div class="row row-8">
+                                <div class="common-stack common-stack-2"><p class="text-8" dir="auto">Font</p></div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="row row-10">
+                          <div class="media media-6">
+                            <svg class="icon-7" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12h18m0 0l-8.5-8.5M21 12l-8.5 8.5" />
+                            </svg>
+                          </div>
+                        </div>
+                        <div class="stack stack-24">
+                          <div class="common-stack common-stack-2"><p class="text-10" dir="auto">০১</p></div>
+                          <div class="common-stack common-stack-5"><h3 class="subtitle subtitle-subtitle-4" dir="auto">ওয়েবসাইটের লিংক দিন</h3></div>
+                          <div class="common-stack common-stack-5"><p class="text-11" dir="auto">একটি পেজ অথবা পুরো ওয়েবসাইট।</p></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ssr-variant">
+                    <div class="content content-7">
+                      <div class="stack stack-20">
+                        <div class="stack stack-21">
+                          <div class="stack stack-22">
+                            <div class="card card-4">
+                              <div class="card-row card-row-4">
+                                <div class="card-stack card-stack-2"><p class="card-text card-text-12" dir="auto">Wide</p></div>
+                                <div class="card-stack card-stack-2"><p class="card-text card-text-13" dir="auto">৯৯%</p></div>
+                              </div>
+                              <div class="card-row card-row-8">
+                                <div class="card-shape card-shape-2"></div>
+                              </div>
+                            </div>
+                            <div class="card card-4">
+                              <div class="card-row card-row-4">
+                                <div class="card-stack card-stack-2"><p class="card-text card-text-12" dir="auto">Desktop</p></div>
+                                <div class="card-stack card-stack-2"><p class="card-text card-text-13" dir="auto">৯৯%</p></div>
+                              </div>
+                              <div class="card-row card-row-8">
+                                <div class="card-shape card-shape-2"></div>
+                              </div>
+                            </div>
+                            <div class="card card-4">
+                              <div class="card-row card-row-4">
+                                <div class="card-stack card-stack-2"><p class="card-text card-text-12" dir="auto">Tablet</p></div>
+                                <div class="card-stack card-stack-2"><p class="card-text card-text-13" dir="auto">৯৮%</p></div>
+                              </div>
+                              <div class="card-row card-row-8">
+                                <div class="card-shape card-shape-4"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="stack stack-24">
+                          <div class="stack stack-23"><p class="text-10" dir="auto">০২</p></div>
+                          <div class="stack stack-25"><h3 class="subtitle subtitle-4" dir="auto">কাজের অগ্রগতি দেখুন</h3></div>
+                          <div class="stack stack-25"><p class="text-11" dir="auto">প্রতিটি ধাপ স্ক্রিনেই দেখা যায়।</p></div>
+                        </div>
+                      </div>
+                      <div class="stack stack-26">
+                        <div class="stack stack-21">
+                          <div class="stack stack-22">
+                            <div class="card card-4">
+                              <div class="card-row card-row-4">
+                                <div class="common-stack common-stack-2"><p class="card-text card-text-12" dir="auto">Wide</p></div>
+                                <div class="common-stack common-stack-2"><p class="card-text card-text-13" dir="auto">৯৯%</p></div>
+                              </div>
+                              <div class="card-row card-row-8">
+                                <div class="card-shape card-shape-2"></div>
+                              </div>
+                            </div>
+                            <div class="card card-4">
+                              <div class="card-row card-row-4">
+                                <div class="common-stack common-stack-2"><p class="card-text card-text-12" dir="auto">Desktop</p></div>
+                                <div class="common-stack common-stack-2"><p class="card-text card-text-13" dir="auto">৯৯%</p></div>
+                              </div>
+                              <div class="card-row card-row-8">
+                                <div class="card-shape card-shape-2"></div>
+                              </div>
+                            </div>
+                            <div class="card card-4">
+                              <div class="card-row card-row-4">
+                                <div class="common-stack common-stack-2"><p class="card-text card-text-12" dir="auto">Tablet</p></div>
+                                <div class="common-stack common-stack-2"><p class="card-text card-text-13" dir="auto">৯৮%</p></div>
+                              </div>
+                              <div class="card-row card-row-8">
+                                <div class="card-shape card-shape-4"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="row row-10">
+                          <div class="media media-6">
+                            <svg class="icon-7" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                              <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12h18m0 0l-8.5-8.5M21 12l-8.5 8.5" />
+                            </svg>
+                          </div>
+                        </div>
+                        <div class="stack stack-24">
+                          <div class="common-stack common-stack-2"><p class="text-10" dir="auto">০২</p></div>
+                          <div class="common-stack common-stack-5"><h3 class="subtitle subtitle-subtitle-4" dir="auto">কাজের অগ্রগতি দেখুন</h3></div>
+                          <div class="common-stack common-stack-5"><p class="text-11" dir="auto">প্রতিটি ধাপ স্ক্রিনেই দেখা যায়।</p></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ssr-variant">
+                    <div class="content content-7">
+                      <div class="card card-5">
+                        <div class="card-stack card-stack-19">
+                          <div class="card-stack card-stack-20">
+                            <div class="card-card card-card-6">
+                              <div class="card-row card-row-9">
+                                <div class="card-media">
+                                  <svg class="icon-8" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                                  </svg>
+                                </div>
+                              </div>
+                              <div class="card-stack card-stack-9"><p class="card-text card-text-12" dir="auto">চারটি Screen size-এ মেলানো</p></div>
+                            </div>
+                            <div class="card-card card-card-6">
+                              <div class="card-row card-row-9">
+                                <div class="card-media">
+                                  <svg class="icon-8" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                                  </svg>
+                                </div>
+                              </div>
+                              <div class="card-stack card-stack-9"><p class="card-text card-text-12" dir="auto">Scroll করে মেলানো</p></div>
+                            </div>
+                            <div class="card-row card-row-10">
+                              <div class="card-row card-row-11"></div>
+                              <div class="card-stack card-stack-9"><p class="card-text card-text-12" dir="auto">আপনার নিজের এডিট</p></div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="card-stack card-stack-21">
+                          <div class="card-stack card-stack-2"><p class="card-text card-text-14" dir="auto">০৩</p></div>
+                          <div class="card-stack card-stack-6"><h3 class="card-title card-title-3" dir="auto">মিলিয়ে দেখে ডাউনলোড করুন</h3></div>
+                          <div class="card-stack card-stack-6"><p class="card-text card-text-15" dir="auto">দরকার হলে এডিট করুন, তারপর HTML বা Next.js হিসেবে ডাউনলোড করুন।</p></div>
+                        </div>
+                      </div>
+                      <div class="card card-6">
+                        <div class="card-stack card-stack-19">
+                          <div class="card-stack card-stack-20">
+                            <div class="card-card card-card-card-card-6">
+                              <div class="card-row card-row-9">
+                                <div class="card-media">
+                                  <svg class="icon-8" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                                  </svg>
+                                </div>
+                              </div>
+                              <div class="card-stack card-stack-16"><p class="card-text card-text-12" dir="auto">চারটি Screen size-এ মেলানো</p></div>
+                            </div>
+                            <div class="card-card card-card-card-card-6">
+                              <div class="card-row card-row-9">
+                                <div class="card-media">
+                                  <svg class="icon-8" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                    <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                                  </svg>
+                                </div>
+                              </div>
+                              <div class="card-stack card-stack-16"><p class="card-text card-text-12" dir="auto">Scroll করে মেলানো</p></div>
+                            </div>
+                            <div class="card-row card-row-10">
+                              <div class="card-row card-row-11"></div>
+                              <div class="card-stack card-stack-16"><p class="card-text card-text-12" dir="auto">আপনার নিজের এডিট</p></div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="card-stack card-stack-21">
+                          <div class="common-stack common-stack-2"><p class="card-text card-text-14" dir="auto">০৩</p></div>
+                          <div class="common-stack common-stack-5"><h3 class="card-title card-title-card-title-3" dir="auto">মিলিয়ে দেখে ডাউনলোড করুন</h3></div>
+                          <div class="common-stack common-stack-5"><p class="card-text card-text-15" dir="auto">দরকার হলে এডিট করুন, তারপর HTML বা Next.js হিসেবে ডাউনলোড করুন।</p></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row row-11">
+                  <div class="common-content common-content-2">
+                    <a class="link link-6" tabindex="0" href="/account">
+                      <div class="common-stack common-stack-2"><p class="common-text common-text-5" dir="auto">শুরু করুন</p></div>
+                      <div class="row row-12">
+                        <div class="common-media common-media-4">
+                          <svg class="icon-5" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12h18m0 0l-8.5-8.5M21 12l-8.5 8.5" />
+                          </svg>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stack stack-27">
+          <div class="stack stack-28">
+            <div class="ssr-variant">
+              <div class="common-content common-content-3">
+                <div class="stack stack-12">
+                  <div class="stack stack-13">
+                    <div class="common-stack common-stack-3">
+                      <div class="stack stack-5"><h2 class="subtitle subtitle-2" dir="auto">প্রতিটি পেজের কোড</h2></div>
+                      <div class="stack stack-5"><h2 class="subtitle subtitle-3" dir="auto">নতুন করে লেখা হয়</h2></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="hood">
+              <div class="hood-list">
+                <div class="hood-item hood-item-2">
+                  <h3 class="card-title card-title-4">
+                    <button class="card-button card-button-2" type="button" aria-expanded="true" aria-controls="hood-text-1">
+                      <span class="card-label">পুরো পেজ পড়ে নেয়</span>
+                      <i class="card-shape card-shape-3" aria-hidden="true"></i>
+                    </button>
+                  </h3>
+                  <div class="hood-more hood-more-2">
+                    <p id="hood-text-1" class="card-text card-text-2">ব্রাউজারে স্থির পেজটির মাপ ও স্টাইল পড়া হয়। স্ক্রিপ্ট ও ফর্ম বন্ধ থাকে।</p>
+                  </div>
+                </div>
+                <div class="hood-item hood-item-2">
+                  <h3 class="card-title card-title-4">
+                    <button class="card-button card-button-3" type="button" aria-expanded="false" aria-controls="hood-text-2">
+                      <span class="card-label card-label-2">পরিষ্কার নাম ব্যবহার করে</span>
+                      <i class="card-shape card-shape-5" aria-hidden="true"></i>
+                    </button>
+                  </h3>
+                  <div class="hood-more hood-more-3">
+                    <p id="hood-text-2" class="card-text card-text-2">Section, Button আর Title-এর নাম দেখেই কাজ বোঝা যায়।</p>
+                  </div>
+                </div>
+                <div class="hood-item">
+                  <h3 class="card-title card-title-4">
+                    <button class="card-button card-button-3" type="button" aria-expanded="false" aria-controls="hood-text-3">
+                      <span class="card-label card-label-2">পার্থক্য খুঁজে দেখায়</span>
+                      <i class="card-shape card-shape-5" aria-hidden="true"></i>
+                    </button>
+                  </h3>
+                  <div class="hood-more hood-more-3">
+                    <p id="hood-text-3" class="card-text card-text-2">চারটি স্ক্রিন সাইজে লেআউটের পার্থক্য দেখে এডিট করতে পারবেন।</p>
+                  </div>
+                </div>
+              </div>
+              <div class="hood-views" aria-hidden="true">
+                <div class="hood-view hood-view-2">
+                  <div class="sgch">
+                    <div class="sgch-head">
+                      <span class="sgch-title">মূল ডিজাইনের কতটা কাছাকাছি</span>
+                      <span class="sgch-chip">উদাহরণ</span>
+                    </div>
+                    <div class="sgch-plot">
+                      <svg class="icon-9" viewBox="0 0 560 330" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                          <linearGradient x1="0" y1="0" x2="0" y2="1" id="sgch-area">
+                            <stop offset="0" stop-color="#2ef58e" stop-opacity="0.28" />
+                            <stop offset="1" stop-color="#2ef58e" stop-opacity="0" />
+                          </linearGradient>
+                        </defs>
+                        <path d="M44.0 280.0 L54.3 279.4 L64.5 278.7 L74.8 278.0 L85.0 277.2 L95.3 276.5 L105.5 275.7 L115.8 274.9 L126.0 274.1 L136.3 273.3 L146.5 272.4 L156.8 271.5 L167.0 270.3 L177.3 269.0 L187.5 267.4 L197.8 265.6 L208.0 263.7 L218.3 261.5 L228.5 259.3 L238.8 257.0 L249.0 254.7 L259.3 252.4 L269.5 250.2 L279.8 247.9 L290.0 245.5 L300.3 242.9 L310.5 240.1 L320.8 236.8 L331.0 233.1 L341.3 228.8 L351.5 224.1 L361.8 218.7 L372.0 212.9 L382.3 206.8 L392.5 200.3 L402.8 193.6 L413.0 186.7 L423.3 179.6 L433.5 172.3 L443.8 164.7 L454.0 156.5 L464.3 147.7 L474.5 138.1 L484.8 127.4 L495.0 115.6 L505.3 102.5 L515.5 88.2 L525.8 72.5 L536.0 56.0 L536 280 L44 280 Z" fill="url(#sgch-area)" />
+                        <path d="M44.0 280.0 L54.3 279.4 L64.5 278.7 L74.8 278.0 L85.0 277.2 L95.3 276.5 L105.5 275.7 L115.8 274.9 L126.0 274.1 L136.3 273.3 L146.5 272.4 L156.8 271.5 L167.0 270.3 L177.3 269.0 L187.5 267.4 L197.8 265.6 L208.0 263.7 L218.3 261.5 L228.5 259.3 L238.8 257.0 L249.0 254.7 L259.3 252.4 L269.5 250.2 L279.8 247.9 L290.0 245.5 L300.3 242.9 L310.5 240.1 L320.8 236.8 L331.0 233.1 L341.3 228.8 L351.5 224.1 L361.8 218.7 L372.0 212.9 L382.3 206.8 L392.5 200.3 L402.8 193.6 L413.0 186.7 L423.3 179.6 L433.5 172.3 L443.8 164.7 L454.0 156.5 L464.3 147.7 L474.5 138.1 L484.8 127.4 L495.0 115.6 L505.3 102.5 L515.5 88.2 L525.8 72.5 L536.0 56.0" fill="none" vector-effect="non-scaling-stroke" stroke="#2ef58e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <rect x="42" y="0" width="500" height="330" fill="#0b100e" />
+                        <line x1="0" x2="560" y1="280" y2="280" vector-effect="non-scaling-stroke" stroke="rgba(255, 255, 255, 0.07)" stroke-width="1" />
+                        <line x1="0" x2="560" y1="224" y2="224" vector-effect="non-scaling-stroke" stroke="rgba(255, 255, 255, 0.07)" stroke-width="1" />
+                        <line x1="0" x2="560" y1="168" y2="168" vector-effect="non-scaling-stroke" stroke="rgba(255, 255, 255, 0.07)" stroke-width="1" />
+                        <line x1="0" x2="560" y1="112" y2="112" vector-effect="non-scaling-stroke" stroke="rgba(255, 255, 255, 0.07)" stroke-width="1" />
+                        <line x1="0" x2="560" y1="56" y2="56" vector-effect="non-scaling-stroke" stroke="rgba(255, 255, 255, 0.07)" stroke-width="1" />
+                      </svg><span class="sgch-ms sgch-ms-2"><i class="card-shape card-shape-card-shape-5"></i><b class="card-text card-text-17">Layout</b></span><span class="sgch-ms sgch-ms-3"><i class="card-shape card-shape-card-shape-5"></i><b class="card-text card-text-17">ছবি</b></span><span class="sgch-ms sgch-ms-4"><i class="card-shape card-shape-card-shape-5"></i><b class="card-text card-text-17">Mobile</b></span><span class="sgch-end"><u class="sgch-pulse"></u><i class="shape shape-6"></i><b class="text-12">সংশোধনের পর</b></span>
+                    </div>
+                    <div class="sgch-axis">
+                      <span class="card-label card-label-3">শুরুতে</span>
+                      <span class="card-label card-label-3">শুধু বোঝানোর জন্য, প্রকৃত ফলাফল নয়</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hood-view hood-view-3">
+                  <div>
+                    <p class="text-13">
+                      <s class="text-14">css-x81kz</s>
+                      <svg class="icon-3" viewBox="0 0 24 24" fill="none"><path d="M4 12h16m-6-6l6 6l-6 6" /></svg>
+                      <b class="text-15">hero</b>
+                    </p>
+                    <p class="text-16">
+                      <s class="text-14">css-1q9fp</s>
+                      <svg class="icon-3" viewBox="0 0 24 24" fill="none"><path d="M4 12h16m-6-6l6 6l-6 6" /></svg>
+                      <b class="text-15">hero-title</b>
+                    </p>
+                    <p class="text-16">
+                      <s class="text-14">css-k02mz</s>
+                      <svg class="icon-3" viewBox="0 0 24 24" fill="none"><path d="M4 12h16m-6-6l6 6l-6 6" /></svg>
+                      <b class="text-15">hero-button</b>
+                    </p>
+                    <p class="text-16">
+                      <s class="text-14">css-7hd3w</s>
+                      <svg class="icon-3" viewBox="0 0 24 24" fill="none"><path d="M4 12h16m-6-6l6 6l-6 6" /></svg>
+                      <b class="text-15">pricing</b>
+                    </p>
+                  </div>
+                </div>
+                <div class="hood-view hood-view-3">
+                  <div class="repair">
+                    <figure class="figure">
+                      <div class="mini">
+                        <i class="shape shape-3"></i>
+                        <i class="shape shape-5"></i>
+                        <i class="shape shape-7"></i>
+                        <b class="shape shape-8"></b>
+                      </div>
+                      <figcaption class="caption">মূল</figcaption>
+                    </figure>
+                    <figure class="repair-new">
+                      <div class="mini">
+                        <i class="shape shape-3"></i>
+                        <i class="shape shape-5"></i>
+                        <i class="shape shape-7"></i>
+                        <b class="shape shape-8"></b>
+                      </div>
+                      <figcaption class="caption">তৈরি করা</figcaption>
+                    </figure>
+                  </div>
+                  <p class="repair-state">
+                    <span class="label label-2">পার্থক্য পাওয়া গেছে</span>
+                    <span class="label label-3">ঠিক করা হয়েছে</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stack stack-35">
+          <div class="stack stack-36">
+            <div class="ssr-variant">
+              <div class="common-content common-content-3">
+                <div class="stack stack-12">
+                  <div class="stack stack-13">
+                    <div class="common-stack common-stack-3">
+                      <div class="stack stack-5"><h2 id="features" class="subtitle subtitle-5" dir="auto">কোড দেখা ও এডিট করা</h2></div>
+                      <div class="stack stack-5"><h2 class="subtitle subtitle-6" dir="auto">সবই এক জায়গায়</h2></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-4">
+              <div class="ssr-variant">
+                <div class="content content-8">
+                  <div class="stack stack-37">
+                    <div class="stack stack-38">
+                      <div class="stack stack-39">
+                        <div class="content content-9">
+                          <div class="grid grid-5">
+                            <img class="image-4" src="assets/images/graphic.svg" alt="">
+                            <div class="grid grid-6">
+                              <b class="text-17">৯৯</b>
+                              <span class="label label-5">উদাহরণ</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="stack stack-40">
+                        <div class="stack stack-41"><h3 class="subtitle subtitle-7" dir="auto">মিলের রিপোর্ট</h3></div>
+                        <div class="stack stack-42"><p class="text-18" dir="auto">কোন Screen size-এ কতটুকু মিলেছে দেখে নিন।</p></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stack stack-43">
+                    <div class="stack stack-38">
+                      <div class="stack stack-44">
+                        <div class="content content-9">
+                          <div class="grid grid-7">
+                            <img class="image-4" src="assets/images/graphic.svg" alt="">
+                            <div class="grid grid-8">
+                              <b class="text-17">৯৯</b>
+                              <span class="label label-5">উদাহরণ</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="stack stack-40">
+                        <div class="stack stack-5"><h3 class="subtitle subtitle-subtitle-7" dir="auto">মিলের রিপোর্ট</h3></div>
+                        <div class="stack stack-45"><p class="text-18" dir="auto">কোন Screen size-এ কতটুকু মিলেছে দেখে নিন।</p></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="ssr-variant">
+                <div class="content content-8">
+                  <div class="stack stack-37">
+                    <div class="stack stack-38">
+                      <div class="stack stack-39">
+                        <div class="common-content common-content-3">
+                          <div class="stack stack-46" aria-hidden="true">
+                            <div class="sg-bubble sg-bubble-2">padding: 96px 40px;</div>
+                            <div class="sg-bubble sg-bubble-3">
+                              <svg class="icon-13" viewBox="0 0 24 24" width="14" height="14">
+                                <path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" d="M8 15c4.875 0 7-2.051 7-7c0 4.949 2.11 7 7 7c-4.89 0-7 2.11-7 7c0-4.89-2.125-7-7-7ZM2 6.5c3.134 0 4.5-1.318 4.5-4.5c0 3.182 1.357 4.5 4.5 4.5c-3.143 0-4.5 1.357-4.5 4.5c0-3.143-1.366-4.5-4.5-4.5Z" />
+                              </svg>প্রিভিউ আপডেট হয়েছে
+                            </div>
+                            <div class="sg-bubble sg-bubble-2">Ctrl + S</div>
+                            <div class="sg-typing">
+                              <i class="shape shape-shape-8"></i>
+                              <i class="shape shape-9"></i>
+                              <i class="shape shape-10"></i>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="stack stack-40">
+                        <div class="stack stack-41"><h3 class="subtitle subtitle-7" dir="auto">লাইভ Editor</h3></div>
+                        <div class="stack stack-42"><p class="text-18" dir="auto">কোড বদলালে সঙ্গে সঙ্গে প্রিভিউ দেখা যায়।</p></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stack stack-43">
+                    <div class="stack stack-38">
+                      <div class="stack stack-44">
+                        <div class="common-content common-content-3">
+                          <div class="stack stack-47" aria-hidden="true">
+                            <div class="sg-bubble sg-bubble-4">padding: 96px 40px;</div>
+                            <div class="sg-bubble sg-bubble-5">
+                              <svg class="icon-13" viewBox="0 0 24 24" width="14" height="14">
+                                <path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" d="M8 15c4.875 0 7-2.051 7-7c0 4.949 2.11 7 7 7c-4.89 0-7 2.11-7 7c0-4.89-2.125-7-7-7ZM2 6.5c3.134 0 4.5-1.318 4.5-4.5c0 3.182 1.357 4.5 4.5 4.5c-3.143 0-4.5 1.357-4.5 4.5c0-3.143-1.366-4.5-4.5-4.5Z" />
+                              </svg>প্রিভিউ আপডেট হয়েছে
+                            </div>
+                            <div class="sg-bubble sg-bubble-4">Ctrl + S</div>
+                            <div class="sg-typing">
+                              <i class="shape shape-11"></i>
+                              <i class="shape shape-12"></i>
+                              <i class="shape shape-13"></i>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="stack stack-40">
+                        <div class="stack stack-5"><h3 class="subtitle subtitle-subtitle-7" dir="auto">লাইভ Editor</h3></div>
+                        <div class="stack stack-45"><p class="text-18" dir="auto">কোড বদলালে সঙ্গে সঙ্গে প্রিভিউ দেখা যায়।</p></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="stack stack-59">
+            <div class="stack stack-60">
+              <div class="ssr-variant">
+                <div class="common-content common-content-3">
+                  <div class="stack stack-12">
+                    <div class="stack stack-13">
+                      <div class="common-stack common-stack-3">
+                        <div class="stack stack-5"><h2 id="pricing" class="subtitle subtitle-5" dir="auto">ফ্রি দিয়ে শুরু করুন,</h2></div>
+                        <div class="stack stack-5"><h2 class="subtitle subtitle-6" dir="auto">প্রয়োজন হলে প্ল্যান নিন</h2></div>
+                      </div>
+                      <div class="stack stack-14"><p class="text-19" dir="auto">প্ল্যানের দাম ও পেমেন্ট এখন ডেমো হিসেবে দেখানো হচ্ছে।</p></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="plans">
+                <article class="plan plan-reveal">
+                  <h3 class="subtitle subtitle-8">ফ্রি</h3>
+                  <p class="plan-for">প্রথমবার ব্যবহারের জন্য</p>
+                  <p class="plan-price"><span class="label label-4">৳০</span> / মেয়াদ নেই</p>
+                  <ul class="list">
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      প্রতি মাসে ৫টি ডিজাইন
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      HTML ও CSS এডিট
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      ZIP ডাউনলোড
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      HTML ও CSS, অথবা Next.js + Tailwind
+                    </li>
+                  </ul>
+                  <a class="plan-button plan-button-2" href="/sign-in?mode=register">ফ্রি শুরু করুন</a>
+                </article>
+                <article class="plan plan-reveal">
+                  <h3 class="subtitle subtitle-8">স্টার্টার</h3>
+                  <p class="plan-for">অল্প কয়েকটি পেজের জন্য</p>
+                  <p class="plan-price"><span class="label label-4">৳৯৯</span> / ৩০ দিন</p>
+                  <ul class="list">
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      ১০টি ডিজাইন
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      লাইনে অপেক্ষা ছাড়াই আগে বিল্ড
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      সব ডিজাইন ডাউনলোড
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      HTML ও CSS, অথবা Next.js + Tailwind
+                    </li>
+                  </ul>
+                  <a class="plan-button plan-button-2" href="/account?plan=starter">স্টার্টার দেখুন</a>
+                </article>
+                <article class="plan plan-main">
+                  <h3 class="subtitle subtitle-9">
+                    প্লাস
+                    <span class="plan-tag">সেরা পছন্দ</span>
+                  </h3>
+                  <p class="plan-for">ফ্রিল্যান্সারদের জন্য</p>
+                  <p class="plan-price"><span class="label label-4">৳২৯৯</span> / ৩০ দিন</p>
+                  <ul class="list">
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      ৩০টি ডিজাইন
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      লাইনে অপেক্ষা ছাড়াই আগে বিল্ড
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      সব ডিজাইন ডাউনলোড
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      HTML ও CSS, অথবা Next.js + Tailwind
+                    </li>
+                  </ul>
+                  <a class="plan-button plan-button-3" href="/account?plan=plus">প্লাস দেখুন</a>
+                </article>
+                <article class="plan plan-reveal">
+                  <h3 class="subtitle subtitle-8">প্রিমিয়াম</h3>
+                  <p class="plan-for">পুরো ওয়েবসাইটের জন্য</p>
+                  <p class="plan-price"><span class="label label-4">৳৯৯৯</span> / ৩০ দিন</p>
+                  <ul class="list">
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      আনলিমিটেড ডিজাইন
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      প্রতি ওয়েবসাইটে ৫০ পেজ পর্যন্ত
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      লাইনে অপেক্ষা ছাড়াই আগে বিল্ড
+                    </li>
+                    <li class="item item-3">
+                      <svg class="icon-6" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m5 13l4 4L19 7" />
+                      </svg>
+                      সব পেজ এক ZIP ফাইলে
+                    </li>
+                  </ul>
+                  <a class="plan-button plan-button-2" href="/account?plan=pro">প্রিমিয়াম দেখুন</a>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stack stack-61">
+          <div class="stack stack-62">
+            <div class="row row-13">
+              <div class="stack stack-63">
+                <div class="ssr-variant">
+                  <div class="common-content common-content-3">
+                    <div class="stack stack-64">
+                      <div class="stack stack-65">
+                        <div class="stack stack-66">
+                          <div class="stack stack-5"><h2 id="faq" class="subtitle subtitle-subtitle-8" dir="auto">আপনার প্রশ্ন,</h2></div>
+                          <div class="stack stack-5"><h2 class="subtitle subtitle-subtitle-9" dir="auto">আমাদের উত্তর</h2></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="stack stack-69">
+                <div class="stack stack-66">
+                  <div class="stack stack-66">
+                    <div class="ssr-variant">
+                      <div class="common-content common-content-3">
+                        <div class="stack stack-70" tabindex="0" role="button" aria-expanded="true">
+                          <div class="row row-14">
+                            <div class="stack stack-71"><h3 class="subtitle subtitle-10" dir="auto">WebToCode কী?</h3></div>
+                            <div class="row row-15">
+                              <div class="media media-9">
+                                <svg class="icon-icon-8" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                  <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 12h6m6 0h-6m0 0V6m0 6v6" />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="stack stack-72">
+                            <div class="common-stack common-stack-common-stack-5"><p class="text-20" dir="auto">WebToCode যেকোনো ওয়েবসাইটের ডিজাইন HTML ও CSS কোডে, অথবা Tailwind দিয়ে সাজানো Next.js কম্পোনেন্টে কনভার্ট করে। একটি পেজ বা পুরো ওয়েবসাইট, দুটোই করা যায়।</p></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="stack stack-66">
+                  <div class="stack stack-66"></div>
+                  <div class="stack stack-66">
+                    <div class="ssr-variant">
+                      <div class="common-content common-content-3">
+                        <div class="stack stack-70" tabindex="0" role="button" aria-expanded="false">
+                          <div class="row row-14">
+                            <div class="stack stack-71"><h3 class="subtitle subtitle-10" dir="auto">বাটন, ফর্ম ও মেনু কি কাজ করবে?</h3></div>
+                            <div class="row row-16">
+                              <div class="common-media common-media-4">
+                                <svg class="icon-icon-7" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                  <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 12h6m6 0h-6m0 0V6m0 6v6" />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="stack stack-stack-72">
+                            <div class="common-stack common-stack-common-stack-5"><p class="text-20" dir="auto">মেনু, বাটন ও ফর্মের ডিজাইন থাকে। কাজ করাতে নিজের স্ক্রিপ্ট যোগ করতে হবে।</p></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stack stack-66">
+                    <div class="ssr-variant">
+                      <div class="common-content common-content-3">
+                        <div class="stack stack-70" tabindex="0" role="button" aria-expanded="false">
+                          <div class="row row-14">
+                            <div class="stack stack-71"><h3 class="subtitle subtitle-10" dir="auto">কোন ধরনের ওয়েবসাইট কনভার্ট করা যায়?</h3></div>
+                            <div class="row row-16">
+                              <div class="common-media common-media-4">
+                                <svg class="icon-icon-7" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                  <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 12h6m6 0h-6m0 0V6m0 6v6" />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="stack stack-stack-72">
+                            <div class="common-stack common-stack-common-stack-5"><p class="text-20" dir="auto">নিজের বা অনুমতি আছে এমন পাবলিক HTTPS পেজ ব্যবহার করুন। লগইন, স্ক্রিপ্ট বা অ্যাক্সেসের বাধা থাকলে ফল অসম্পূর্ণ হতে পারে।</p></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stack stack-66">
+                    <div class="ssr-variant">
+                      <div class="common-content common-content-3">
+                        <div class="stack stack-70" tabindex="0" role="button" aria-expanded="false">
+                          <div class="row row-14">
+                            <div class="stack stack-71"><h3 class="subtitle subtitle-10" dir="auto">আমার ডিজাইন কি অন্যরা দেখতে পাবে?</h3></div>
+                            <div class="row row-16">
+                              <div class="common-media common-media-4">
+                                <svg class="icon-icon-7" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                  <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 12h6m6 0h-6m0 0V6m0 6v6" />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="stack stack-stack-72">
+                            <div class="common-stack common-stack-common-stack-5"><p class="text-20" dir="auto">ডিজাইন এই ব্রাউজারে আপনার অ্যাকাউন্টের জন্য সেভ থাকে। ব্রাউজারের ডেটা মোছার আগে ZIP ডাউনলোড করুন।</p></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stack stack-66"></div>
+                  <div class="stack stack-66">
+                    <div class="ssr-variant">
+                      <div class="common-content common-content-3">
+                        <div class="stack stack-70" tabindex="0" role="button" aria-expanded="false">
+                          <div class="row row-14">
+                            <div class="stack stack-71"><h3 class="subtitle subtitle-10" dir="auto">পেমেন্ট করব কীভাবে?</h3></div>
+                            <div class="row row-16">
+                              <div class="common-media common-media-4">
+                                <svg class="icon-icon-7" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                  <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 12h6m6 0h-6m0 0V6m0 6v6" />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="stack stack-stack-72">
+                            <div class="common-stack common-stack-common-stack-5"><p class="text-20" dir="auto">বিকাশ পেমেন্ট এখন ডেমো। কোনো টাকা কাটা হবে না, পেইড প্ল্যানও চালু হবে না।</p></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="shape shape-14"></div>
+      <div class="shape shape-16"></div>
+
+      <!-- Ready grow -->
+      <section class="ready-grow">
+        <div class="common-content common-content-3">
+          <div class="ssr-variant">
+            <div class="ready-grow-stack ready-grow-stack-2">
+              <div class="ready-grow-stack ready-grow-stack-3">
+                <img class="closing-logo" src="assets/images/mark.svg" alt="" width="88" height="88">
+                <div class="common-stack common-stack-3">
+                  <div class="common-stack common-stack-5"><h2 class="ready-grow-title" dir="auto">আপনার প্রথম পেজটি</h2></div>
+                  <div class="common-stack common-stack-5"><h2 class="ready-grow-subtitle" dir="auto">এখনই কনভার্ট করুন</h2></div>
+                </div>
+                <div class="ready-grow-row ready-grow-row-2">
+                  <div class="ready-grow-content ready-grow-content-2">
+                    <a class="ready-grow-link ready-grow-link-2" tabindex="0" href="/account">
+                      <div class="common-stack common-stack-2"><p class="common-text common-text-5" dir="auto">শুরু করুন</p></div>
+                      <div class="ready-grow-row ready-grow-row-3">
+                        <div class="common-media common-media-4">
+                          <svg class="icon-5" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12h18m0 0l-8.5-8.5M21 12l-8.5 8.5" />
+                          </svg>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+                  <div class="ready-grow-content ready-grow-content-2">
+                    <a class="ready-grow-button ready-grow-button-2" tabindex="0" href="#pricing">
+                      <div class="common-stack common-stack-2"><p class="common-text common-text-common-text-6" dir="auto">মূল্য দেখুন</p></div>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="ready-grow-stack ready-grow-stack-4">
+                <div class="ready-grow-row ready-grow-row-4">
+                  <div class="ready-grow-stack ready-grow-stack-5">
+                    <div class="common-content common-content-2">
+                      <a class="link link-2" aria-label="WebToCode হোম" href="#top">
+                        <div class="common-media common-media-2">
+                          <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient x1="0" y1="0" x2=".8" y2="1" id="brand2"><stop stop-color="#9affce"/><stop offset=".53" stop-color="#2ef58e"/><stop offset="1" stop-color="#0ca563"/></linearGradient></defs><g fill="url(#brand2)"><path d="M1 5h5.7l3.7 15.4L14.1 10H18l3.7 10.4L25.4 5H31l-6.4 22h-5.4L16 18l-3.2 9H7.4z"/><path d="M16 1q.9 3.5 4.5 4.5Q17 6.2 16 10q-.9-3.8-4.5-4.5Q15 4.5 16 1Z"/></g></svg>
+                        </div>
+                        <div class="common-stack common-stack-2"><p class="common-text common-text-2" dir="auto">WebToCode</p></div>
+                      </a>
+                    </div>
+                    <div class="ready-grow-stack ready-grow-stack-6"><p class="ready-grow-text ready-grow-text-2" dir="auto">ওয়েবসাইটের ডিজাইন থেকে HTML ও CSS কোড।</p></div>
+                    <div class="ready-grow-stack ready-grow-stack-7">
+                      <div class="ready-grow-content ready-grow-content-3">
+                        <form class="ready-grow-form" name="Newsletter" method="post">
+                          <div class="ready-grow-row ready-grow-row-5">
+                            <input class="ready-grow-input" type="text" name="url" placeholder="পেজের লিংক দিন" value="" aria-label="পেজের লিংক">
+                          </div>
+                          <div class="ready-grow-content ready-grow-content-4">
+                            <button class="ready-grow-button ready-grow-button-3" name="Submit" type="submit">
+                              <div class="common-media common-media-4">
+                                <svg class="icon-10" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                                  <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12h18m0 0l-8.5-8.5M21 12l-8.5 8.5" />
+                                </svg>
+                              </div>
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                    <div class="ready-grow-row ready-grow-row-6">
+                      <div class="ready-grow-content ready-grow-content-4"></div>
+                      <div class="ready-grow-content ready-grow-content-4"></div>
+                      <div class="ready-grow-content ready-grow-content-4"></div>
+                      <div class="ready-grow-content ready-grow-content-4"></div>
+                    </div>
+                  </div>
+                  <div class="ready-grow-stack ready-grow-stack-8">
+                    <div class="common-stack common-stack-2"><p class="ready-grow-text ready-grow-text-3" dir="auto">সুবিধা</p></div>
+                    <div class="ready-grow-stack ready-grow-stack-9">
+                      <div class="common-content common-content-2">
+                        <a class="ready-grow-link ready-grow-link-4" href="#who">
+                          <div class="common-stack common-stack-2"><p class="ready-grow-text ready-grow-text-4" dir="auto">যা যা পাবেন</p></div>
+                        </a>
+                      </div>
+                      <div class="common-content common-content-2">
+                        <a class="ready-grow-link ready-grow-link-4" href="#how">
+                          <div class="common-stack common-stack-2"><p class="ready-grow-text ready-grow-text-4" dir="auto">যেভাবে কাজ করে</p></div>
+                        </a>
+                      </div>
+                      <div class="common-content common-content-2">
+                        <a class="ready-grow-link ready-grow-link-4" href="#features">
+                          <div class="common-stack common-stack-2"><p class="ready-grow-text ready-grow-text-4" dir="auto">লাইভ Editor</p></div>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ready-grow-card">
+                    <div class="common-stack common-stack-2"><p class="ready-grow-card-text ready-grow-card-text-2" dir="auto">জিজ্ঞাসা</p></div>
+                    <div class="ready-grow-card-stack">
+                      <div class="common-content common-content-2">
+                        <a class="ready-grow-card-link" href="#pricing">
+                          <div class="common-stack common-stack-2"><p class="ready-grow-card-text ready-grow-card-text-3" dir="auto">মূল্য দেখুন</p></div>
+                        </a>
+                      </div>
+                      <div class="common-content common-content-2">
+                        <a class="ready-grow-card-link" href="#faq">
+                          <div class="common-stack common-stack-2"><p class="ready-grow-card-text ready-grow-card-text-3" dir="auto">জিজ্ঞাসা</p></div>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="ready-grow-stack ready-grow-stack-10">
+                <div class="ready-grow-stack ready-grow-stack-11"><p class="ready-grow-text ready-grow-text-5" dir="auto"><span class="ready-grow-label">WebToCode</span></p></div>
+              </div>
+              <div class="ready-grow-stack ready-grow-stack-12">
+                <div class="ready-grow-row ready-grow-row-7">
+                  <div class="ready-grow-row ready-grow-row-8">
+                    <div class="ready-grow-shape"></div>
+                    <div class="common-stack common-stack-2"><p class="ready-grow-text ready-grow-text-6" dir="auto">বিকাশ পেমেন্ট ডেমো</p></div>
+                  </div>
+                  <div class="common-stack common-stack-2"><p class="ready-grow-text ready-grow-text-7" dir="auto">© ২০২৬ WebToCode</p></div>
+                  <div class="ready-grow-row ready-grow-row-9"></div>
+                </div>
+              </div>
+              <div class="ready-grow-stack ready-grow-stack-13"></div>
+              <div class="ready-grow-content ready-grow-content-5">
+                <a class="ready-grow-link ready-grow-link-8" aria-label="ওপরে যান" href="#top">
+                  <div class="ready-grow-media">
+                    <svg class="icon-icon-3" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+                      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12h18m0 0l-8.5-8.5M21 12l-8.5 8.5" />
+                    </svg>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="content content-10">
+        <div class="shape shape-17"></div>
+      </div>
+    </div>
+    <div class="shape shape-18"></div>
+  </div>
+  <div class="shape shape-19" aria-hidden="true"> </div>
 </body>
 </html>

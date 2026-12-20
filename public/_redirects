@@ -1,0 +1,8 @@
+/sign-in /workspace.html 200
+/account /workspace.html 200
+/account/* /workspace.html 200
+/studio/* /workspace.html 200
+/view/* /workspace.html 200
+/checkout /workspace.html 200
+/privacy /workspace.html 200
+/terms /workspace.html 200
