@@ -67,7 +67,49 @@ async function read(response, limit) {
   }
 }
 
-export async function onRequestPost({ request }) {
+const canRender = (env) => /^[0-9a-f]{32}$/i.test(env?.BROWSER_RUN_ACCOUNT_ID) && !!env.BROWSER_RUN_TOKEN
+
+export function onRequestGet({ env }) {
+  return Response.json({ browser: canRender(env) }, { headers: { 'Cache-Control': 'no-store' } })
+}
+
+// Runs only in the operator's isolated Browser Run account. Never forward a
+// user's cookies, access token, request headers or custom browser commands.
+async function renderedPage(env, page) {
+  const endpoint =
+    'https://api.cloudflare.com/client/v4/accounts/' + env.BROWSER_RUN_ACCOUNT_ID + '/browser-run/content'
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    redirect: 'manual',
+    signal: AbortSignal.timeout(24000),
+    headers: { Authorization: 'Bearer ' + env.BROWSER_RUN_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      url: page.url,
+      gotoOptions: { waitUntil: 'networkidle2', timeout: 18000 },
+      rejectResourceTypes: ['media', 'websocket'],
+      viewport: { width: 1440, height: 900 },
+    }),
+  })
+  if (response.status === 429)
+    throw Error('Browser busy or daily quota reached. Try a saved MHTML file instead.')
+  if (!response.ok)
+    throw Error('Browser rendering failed. Try a saved MHTML file or switch off JavaScript rendering.')
+  const data = JSON.parse(await read(response, 3600000))
+  if (
+    !data.success ||
+    typeof data.result !== 'string' ||
+    data.result.length > 1800000 ||
+    data.meta?.status >= 400
+  )
+    throw Error('Browser could not render this page.')
+  const dest = address(data.meta?.finalUrl || page.url)
+  if (dest.origin !== new URL(page.url).origin)
+    throw Error('Browser redirected to another site. Use the destination URL.')
+  page.url = dest.href
+  return data.result
+}
+
+export async function onRequestPost({ request, env }) {
   const fail = (error, status = 422) =>
     Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } })
   if (
@@ -85,7 +127,9 @@ export async function onRequestPost({ request }) {
       signal: AbortSignal.timeout(8000),
     })
     if (!user.ok || !(await user.json()).id) return fail('Sign in again to build a page.', 401)
-    const { url } = JSON.parse(await read(request, 5000))
+    const { url, render = false } = JSON.parse(await read(request, 5000))
+    if (render && !canRender(env))
+      return fail('JavaScript rendering is not configured. Open a saved Chrome archive instead.', 503)
     const hosts = new Map()
     async function get(raw, css = false) {
       let u = address(raw)
@@ -122,7 +166,8 @@ export async function onRequestPost({ request }) {
     const page = await get(url)
     const links = []
     // Limit input before parsing. Only read public stylesheets linked by this document.
-    const raw = await read(page.response, 1800000)
+    if (render) await page.response.body?.cancel()
+    const raw = render ? await renderedPage(env, page) : await read(page.response, 1800000)
     const trimmed = new HTMLRewriter()
       .on('script, iframe, object, embed, noscript, template, meta[http-equiv]', {
         element(el) {
@@ -156,12 +201,12 @@ export async function onRequestPost({ request }) {
       )
     }
     return Response.json(
-      { html, url: page.url, styles, failed },
+      { html, url: page.url, styles, failed, rendered: !!render },
       { headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } },
     )
   } catch (e) {
     return fail(
-      /^(Use a public|This page|The site|No public|Too many|DNS lookup)/.test(e.message)
+      /^(Browser |Use a public|This page|The site|No public|Too many|DNS lookup)/.test(e.message)
         ? e.message
         : 'Could not open that page. Check the address or try again.',
     )

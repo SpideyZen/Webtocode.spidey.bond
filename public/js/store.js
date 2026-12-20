@@ -44,14 +44,14 @@ export async function sendFeedback(kind, message) {
   })
   if (!r.ok) throw Error('Feedback was not saved. Please try again.')
 }
-export async function readPage(url, signal) {
+export async function readPage(url, signal, render = false) {
   const s = await session()
   if (!s) throw Error('Sign in to build a website.')
   const r = await fetch('/api/page', {
     method: 'POST',
     signal,
     headers: { Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url }),
+    body: JSON.stringify({ url, render }),
   })
   if (!r.headers.get('Content-Type')?.includes('application/json'))
     throw Error('The page reader is unavailable. Try again later.')

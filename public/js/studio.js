@@ -1,6 +1,7 @@
 import { $, all, esc, icon, brand, btn, toast, modal, pct, average, copy } from './ui.js'
 import { doc, mount, sizes } from './engine.js'
 import { download } from './export.js'
+import { connectPixelChecks } from './pixels.js'
 
 const devices = ['Monitor', 'Laptop', 'Tablet', 'Smartphone']
 const height = (width) => (width === 390 ? 844 : width === 768 ? 1024 : width === 1920 ? 1080 : 900)
@@ -18,7 +19,8 @@ function frames(el, p, width, mode, slider = false, offset = 0) {
   function resize() {
     const factor = scale()
     holder.style.width = width * factor * (side ? 2 : 1) + 'px'
-    holder.style.height = height(width) * factor + 'px'
+    const projected = height(width) * factor
+    holder.style.height = (el.id === 'canvas' ? Math.min(el.clientHeight, projected) : projected) + 'px'
     for (const f of list) f.style.transform = 'scale(' + factor + ')'
     if (slider) el.style.height = holder.style.height
   }
@@ -43,8 +45,10 @@ function frames(el, p, width, mode, slider = false, offset = 0) {
   events.append(scroller)
   holder.append(events)
   const observer = new ResizeObserver(() => {
-    if (el.isConnected) resize()
-    else observer.disconnect()
+    if (el.isConnected) {
+      resize()
+      syncHeight()
+    } else observer.disconnect()
   })
   el._observer?.disconnect()
   el._observer = observer
@@ -56,9 +60,25 @@ function frames(el, p, width, mode, slider = false, offset = 0) {
       height(width),
     )
     scroller.style.height = Math.ceil(total * scale()) + 'px'
+    syncScroll()
   }
   for (const f of list) f.addEventListener('load', syncHeight)
-  events.onscroll = () => list.forEach((f) => f.contentWindow?.scrollTo(0, events.scrollTop / scale()))
+  // A full phone viewport can be taller than the editor's preview pane.
+  // Once the document reaches its last viewport, pan the remaining pixels.
+  function syncScroll() {
+    const factor = scale()
+    if (!factor) return
+    for (const f of list) {
+      const end = Math.max(0, (f.contentDocument?.documentElement?.scrollHeight || 0) - height(width))
+      f.contentWindow?.scrollTo(0, Math.min(end, events.scrollTop / factor))
+      const extra = Math.min(
+        Math.max(0, height(width) * factor - holder.clientHeight),
+        Math.max(0, events.scrollTop - end * factor),
+      )
+      f.style.translate = '0 ' + -extra + 'px'
+    }
+  }
+  events.onscroll = syncScroll
   el._scroll = events
   if (slider) {
     holder.insertAdjacentHTML(
@@ -222,22 +242,25 @@ export function report(d) {
   document.title = 'Match report · WebToCode'
   document.body.classList.add('report')
   $('#app').innerHTML = `<main><a href="/studio/${d.id}">← Back to studio</a><h1>Match report</h1>
- <p>Measured at build time, before edits. This compares element positions, dimensions and selected styles on the static page. It does not measure pixel similarity or JavaScript behavior. Scroll scores sample visible elements at four heights.</p>
+ <p>Layout scores compare element sizes, positions and styles at build time. Scroll scores sample four heights. Use Compare pixels to check the latest saved preview, including edits.</p>
  ${d.omitted.length ? '<p>Skipped pages: ' + d.omitted.map(esc).join(', ') + '</p>' : ''}
  <select class="field" aria-label="Page">${d.pages.map((p, i) => `<option value="${i}">${esc(p.title)}</option>`).join('')}</select>
  <div id="measurements"></div></main>`
+  let observer
   const update = () => {
     const p = d.pages[Number($('select').value)]
     $('#measurements').innerHTML =
       (p.failed ? '<p>Unavailable stylesheets: ' + p.failed + '</p>' : '') +
-      (p.changed ? '<p>Previews show the latest saved edits. Scores refer to the first build.</p>' : '') +
+      (p.changed ? '<p>Your layout scores still describe the first build.</p>' : '') +
       p.scores
         .map(
-          (s) => `<section><h2>${s.width}px · ${pct(s.match)} match</h2>
-  <p>Scroll samples &nbsp; ${s.scroll.map(pct).join(' · ')}</p><div class="reportgrid">${['Original', 'Rebuilt', 'Difference'].map((m) => `<div><b>${m}</b><div data-mode="${m.toLowerCase()}" data-w="${s.width}"></div></div>`).join('')}</div></section>`,
+          (s) => `<section><h2>${s.width}px · ${pct(s.match)} layout match</h2>
+  <p>Scroll samples &nbsp; ${s.scroll.map(pct).join(' · ')}</p><div class="reportgrid">${['Original', 'Rebuilt', 'Difference'].map((m) => `<div><b>${m}</b><div data-mode="${m.toLowerCase()}" data-w="${s.width}"></div></div>`).join('')}</div><button class="pixelCheck" data-check="${s.width}">Compare pixels</button><div class="pixels" aria-live="polite"></div></section>`,
         )
         .join('')
-    const lazy = new IntersectionObserver(
+    connectPixelChecks($('#measurements'), p, height)
+    observer?.disconnect()
+    const lazy = (observer = new IntersectionObserver(
       (entries) => {
         for (const { target: e, isIntersecting } of entries) {
           if (!e.isConnected) {
@@ -252,7 +275,7 @@ export function report(d) {
         }
       },
       { rootMargin: '120px' },
-    )
+    ))
     all('[data-w]').forEach((e) => {
       const w = Number(e.dataset.w)
       e.style.aspectRatio = w + '/' + height(w)

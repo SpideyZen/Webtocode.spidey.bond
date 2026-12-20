@@ -99,7 +99,7 @@ function info() {
   const privacy = route === 'privacy'
   const title = privacy ? 'Privacy policy' : 'Terms of use'
   root.innerHTML = `<main class="center"><article class="panel login">${brand}<h1>${title}</h1>
- ${privacy ? '<p>Google and Supabase handle sign-in. Profile details and sessions are used to identify your workspace. Feedback is sent to Supabase.</p><p>Pages you request are fetched through Cloudflare. Previews and exports may load images or fonts from their source. Use only public links without personal information or tokens.</p><p>Designs and edits stay in this browser, including after sign-out. Clear site data to remove local copies. Download a ZIP before clearing it.</p>' : '<p>Only rebuild public pages you own or have permission to reproduce. Respect copyright and privacy. Do not use a design to impersonate a service or collect credentials.</p><p>Exports are static visual approximations. Scripts, forms and authenticated content are excluded. Check rights to assets and inspect exported code before use.</p><p>Paid plans and checkout are demonstrations. No purchase is made.</p>'}
+ ${privacy ? '<p>Google and Supabase handle sign-in. Profile details and sessions are used to identify your workspace. Feedback is sent to Supabase.</p><p>Pages you request are fetched through Cloudflare. Previews and exports may load images or fonts from their source. Use only public links without personal information or tokens.</p><p>Designs and edits stay in this browser, including after sign-out. Save to cloud uploads the chosen design, its preview and code to your private Supabase backups. Remove cloud copies through Designs. Clear browser site data to remove local copies.</p>' : '<p>Only rebuild public pages you own or have permission to reproduce. Respect copyright and privacy. Do not use a design to impersonate a service or collect credentials.</p><p>Exports are static visual approximations. Scripts, forms and authenticated content are excluded. Check rights to assets and inspect exported code before use.</p><p>Paid plans and checkout are demonstrations. No purchase is made.</p>'}
  <a class="primary" href="/sign-in">Back to sign in</a></article></main>`
 }
 function quota() {
@@ -135,8 +135,8 @@ function build() {
  <div class="pair"><button type="button" id="custom">${icon('SlidersHorizontal', 16)} Customize</button><button type="button" aria-pressed="false" id="fast">${icon('Zap', 16)}Fast mode <i class="toggle"></i></button></div>
  <button class="primary" id="run">Build page</button>
  </form>
- <div class="under"><button id="sample">${icon('Sparkles', 15)} Try a sample</button><label>${icon('Upload', 15)} Open HTML<input type="file" id="upload" accept=".htm,.html,text/html" hidden></label></div>
- ${user ? '' : '<p class="muted">Guest mode · Try a sample or open a local HTML file. <a href="/sign-in">Sign in</a> to build from a URL.</p>'}</div>
+ <div class="under"><button id="sample">${icon('Sparkles', 15)} Try a sample</button><label>${icon('Upload', 15)} Open file<input type="file" id="upload" accept=".htm,.html,.mhtml,.mht,text/html,multipart/related,message/rfc822" hidden></label></div>
+ ${user ? '' : '<p class="muted">Guest mode · Try a sample or open an HTML or Chrome MHTML file. <a href="/sign-in">Sign in</a> to build from a URL.</p>'}</div>
  <section class="recent"><div class="flex"><h2>Recent designs</h2><a href="/account/designs">See all ${icon('ArrowRight', 14)}</a></div>
  <div class="cards">${recent()
    .slice(0, 6)
@@ -146,7 +146,7 @@ function build() {
    )
    .join('')}</div>
  ${recent().length ? '' : '<div class="empty">' + icon('LayoutGrid', 26) + '<span>Your builds will appear here</span></div>'}
- <p class="muted">Saved in this browser. Download a ZIP to keep a copy.</p></section>`,
+ <p class="muted">Saved in this browser. ${user ? 'Use Designs → ••• to save a cloud copy. Open file accepts HTML and MHTML.' : 'Download a ZIP to keep a copy.'}</p></section>`,
     quota(),
   )
   all('.thumb').forEach((el, i) => preview(el, recent()[i].pages[0]))
@@ -156,7 +156,8 @@ function build() {
   let whole = false,
     fast = false,
     title = '',
-    images = true
+    images = true,
+    render = false
   all('#mode button').forEach(
     (b, i) =>
       (b.onclick = () => {
@@ -170,14 +171,31 @@ function build() {
     e.currentTarget.setAttribute('aria-pressed', fast)
     toast(fast ? 'Desktop only · 1440px' : 'All four screen sizes')
   }
-  $('#custom').onclick = () => {
+  $('#custom').onclick = async () => {
     const m = modal(
       'Customize',
-      `<label>Design name<input class="field" id="customName" maxlength="120" placeholder="Use the page title" value="${esc(title)}"></label><label class="tick"><input type="checkbox" id="images" ${images ? 'checked' : ''}>Include remote images</label><p>Fast mode checks only desktop. Standard mode also measures wide, tablet and phone layouts.</p><button class="primary" id="done">Done</button>`,
+      `<label>Design name<input class="field" id="customName" maxlength="120" placeholder="Use the page title" value="${esc(title)}"></label><label class="tick"><input type="checkbox" id="images" ${images ? 'checked' : ''}>Include images</label><div id="browserMode"></div><p>Fast mode checks only desktop. Standard mode also measures wide, tablet and phone layouts.</p><button class="primary" id="done">Done</button>`,
     )
+    if (user) {
+      const slot = m.querySelector('#browserMode')
+      fetch('/api/page', { signal: AbortSignal.timeout(5000) })
+        .then((r) => r.json())
+        .then((data) => {
+          if (!slot.isConnected) return
+          if (data.browser) {
+            slot.innerHTML =
+              '<label class="tick"><input type="checkbox" id="render">Render JavaScript before capture</label><small>One public page per build. Uses the site’s Cloudflare browser allowance.</small>'
+            slot.querySelector('input').checked = render
+          } else
+            slot.innerHTML =
+              '<small>For JavaScript pages, use Open file with a Chrome MHTML snapshot.</small>'
+        })
+        .catch(() => {})
+    }
     $('#done').onclick = () => {
       title = $('#customName').value.trim()
       images = $('#images').checked
+      render = $('#render')?.checked ?? render
       m.close()
     }
   }
@@ -206,7 +224,11 @@ function build() {
         showError('All five local builds used this month. You can still open HTML files or try a sample.')
         return
       }
-      start({ url: url.href, fast, whole, title, images })
+      if (whole && render) {
+        showError('Choose Only this link for JavaScript rendering or turn it off in Customize.')
+        return
+      }
+      start({ url: url.href, fast, whole, title, images, render })
     } catch {
       showError('Enter a public HTTPS address, such as https://example.org/')
     }
@@ -215,17 +237,14 @@ function build() {
   $('#upload').onchange = async (e) => {
     const file = e.target.files[0]
     if (!file) return
-    if (file.size > 1800000) {
-      showError('Choose an HTML file under 1.8 MB.')
-      return
+    e.target.value = ''
+    try {
+      const { openFile } = await import('./snapshot.js')
+      const payload = await openFile(file)
+      start({ url: payload.url, payload, fast, images, title: title || file.name })
+    } catch (err) {
+      showError(err.message || 'Could not open this file.')
     }
-    start({
-      url: 'https://local.example/' + encodeURIComponent(file.name),
-      html: await file.text(),
-      fast,
-      images,
-      title: title || file.name,
-    })
   }
 }
 function showError(message) {
@@ -306,8 +325,8 @@ async function start(opt) {
           [site + '/css/home.css']: { url: site + '/css/home.css', text: home },
         },
       }
-    } else if (opt.html != null) payload = { url, html: opt.html }
-    else payload = await readPage(url, signal)
+    } else if (opt.payload) payload = opt.payload
+    else payload = await readPage(url, signal, opt.render)
     const page = parsePage(payload)
     if (!opt.images) {
       page.markup = page.markup.replace(/\ssrc="[^"]*"/gi, '')
@@ -349,7 +368,7 @@ async function start(opt) {
       omitted,
     }
     await save(owner, d)
-    if (!opt.sample && opt.html == null) charge(pages.length)
+    if (!opt.sample && !opt.payload) charge(pages.length)
     sessionStorage.removeItem('wtc-address')
     location.assign('/studio/' + d.id)
   } catch (e) {
@@ -369,7 +388,13 @@ function library() {
  <div class="search"><label>${icon('Search', 18)}<input type="search" placeholder="Search by name or address" aria-label="Search designs"></label>
  <select aria-label="Sort designs" id="sort"><option>Newest first</option><option>Oldest first</option><option>Name</option></select></div>
  <div id="designs" class="panel"></div>`,
+    user ? '<button class="smallbtn" id="backups">' + icon('Layers', 16) + ' Cloud backups</button>' : '',
   )
+  if (user)
+    $('#backups').onclick = async () => {
+      const { cloudLibrary } = await import('./backups.js')
+      cloudLibrary(owner, designs)
+    }
   let filter = 0,
     opened = ''
   function redraw() {
@@ -416,9 +441,15 @@ function library() {
           const d = visible.find((e) => e.id === b.dataset.more)
           const m = modal(
             'Design options',
-            `<input class="field" id="newname" maxlength="120" value="${esc(d.title)}"><button class="primary" id="rename">Save name</button><button class="wide" id="download">${icon('Download')}Download ZIP</button><button class="wide" id="trash">${icon(d.trashed ? 'RotateCcw' : 'Trash2')}${d.trashed ? 'Restore design' : 'Move to trash'}</button>`,
+            `<input class="field" id="newname" maxlength="120" value="${esc(d.title)}"><button class="primary" id="rename">Save name</button><button class="wide" id="download">${icon('Download')}Download ZIP</button>${user ? '<button class="wide" id="backup">' + icon('Upload') + ' Save to cloud</button>' : ''}<button class="wide" id="trash">${icon(d.trashed ? 'RotateCcw' : 'Trash2')}${d.trashed ? 'Restore design' : 'Move to trash'}</button>`,
           )
           $('#download').onclick = () => download(d)
+          if (user)
+            $('#backup').onclick = async () => {
+              m.close()
+              const { backup } = await import('./backups.js')
+              backup(owner, d)
+            }
           $('#rename').onclick = async () => {
             d.title = $('#newname').value.trim() || d.title
             await save(owner, d)
@@ -475,7 +506,7 @@ function profile() {
     'Account',
     `<div class="identity">${avatar}<div><h2>${esc(name)}</h2><small>${esc(user?.email || 'Local preview')}</small></div></div>
  <div class="setting"><div>Free plan<small>${Math.max(0, 5 - count())} of 5 designs left this month</small></div><a class="smallbtn" href="/account/plan">See plans</a></div>
- <div class="setting"><div>Storage<small>Designs stay in this browser. Save a ZIP to keep a backup.</small></div><a class="smallbtn" href="/account/designs">Designs</a></div>
+ <div class="setting"><div>Storage<small>Designs are local. ${user ? 'Use the ••• menu in Designs to back up a project to your account.' : 'Download a ZIP to keep a copy.'}</small></div><a class="smallbtn" href="/account/designs">Designs</a></div>
  <div class="setting"><div>${user ? 'Google account' : 'Guest workspace'}<small>${user ? 'Signed in with Google' : 'Sign in to build from a public address.'}</small></div>${user ? '<button id="logout">' + icon('LogOut', 16) + ' Sign out</button>' : '<a class="smallbtn" href="/sign-in">Sign in</a>'}</div>
  <footer><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a></footer>`,
   )
@@ -533,7 +564,7 @@ async function init() {
     if (!d) {
       page(
         'Design unavailable',
-        '<p>This design is saved in the browser where it was built.</p><a href="/account">New build</a>',
+        '<p>This design is not on this device. You can restore a saved cloud copy from Designs.</p><a href="/account/designs">Open Designs</a>',
       )
       return
     }

@@ -16,6 +16,7 @@ const attrs =
   )
 function safeUrl(raw, base, image = false) {
   if (!raw) return ''
+  if (image && /^data:font\/woff2?;base64,[a-z0-9+/=]+$/i.test(raw)) return raw
   if (image && /^data:image\/(png|jpeg|webp|gif|avif);base64,[a-z0-9+/=]+$/i.test(raw)) return raw
   try {
     const url = new URL(raw, base)
@@ -33,16 +34,29 @@ function safeUrl(raw, base, image = false) {
     return ''
   }
 }
-function cssUrls(text, url) {
+function resource(raw, base, assets) {
+  if (!assets || /^data:/i.test(raw)) return safeUrl(raw, base, true)
+  try {
+    const embedded = assets.get(raw) || assets.get(new URL(raw, base).href)
+    if (!embedded) return ''
+    assets.budget -= embedded.length
+    if (assets.budget < 0) throw new RangeError('Large archive')
+    return embedded
+  } catch (e) {
+    if (e instanceof RangeError) throw Error('This archive has too many repeated assets. Try a smaller page.')
+    return ''
+  }
+}
+function cssUrls(text, url, assets) {
   return text
     .replace(/@import[^;{}]*(?:;|$)/gi, '')
     .replace(/<\/style/gi, '<\\/style')
     .replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (_, q, src) => {
-      const target = src.startsWith('#') ? src : safeUrl(src, url, true)
+      const target = src.startsWith('#') ? src : resource(src, url, assets)
       return 'url("' + target.replace(/["\\\n\r]/g, '') + '")'
     })
 }
-function scrub(markup, base, source = false) {
+function scrub(markup, base, source = false, assets) {
   const template = document.createElement('template')
   template.innerHTML = markup
   const fragment = template.content
@@ -56,7 +70,7 @@ function scrub(markup, base, source = false) {
     .map((k) => {
       let v = info?.getAttribute(k)
       if (!v) return ''
-      return ' ' + k + '="' + esc(k === 'style' ? cssUrls(v, base) : v) + '"'
+      return ' ' + k + '="' + esc(k === 'style' ? cssUrls(v, base, assets) : v) + '"'
     })
     .join('')
   const title = (fragment.querySelector('title')?.textContent.trim() || new URL(base).hostname).slice(0, 160)
@@ -65,6 +79,18 @@ function scrub(markup, base, source = false) {
     'script,iframe,meta,base,style,link,object,embed,noscript,title,template,video,audio',
   ))
     el.remove()
+  for (const img of fragment.querySelectorAll('img')) {
+    const lazy =
+      img.getAttribute('data-src') || img.getAttribute('data-lazy-src') || img.getAttribute('data-original')
+    if (lazy && safeUrl(lazy, base)) img.setAttribute('src', lazy)
+    if (!img.getAttribute('src')) {
+      const candidate =
+        img.getAttribute('srcset') ||
+        img.closest('picture')?.querySelector('source[srcset]')?.getAttribute('srcset')
+      if (candidate && !candidate.includes('data:'))
+        img.setAttribute('src', candidate.trim().split(/[ ,]/)[0])
+    }
+  }
   for (const el of fragment.querySelectorAll('form,input,select,textarea,button')) {
     const label = document.createElement(el.localName === 'form' ? 'div' : 'span')
     for (const a of ['class', 'id', 'style'])
@@ -81,9 +107,9 @@ function scrub(markup, base, source = false) {
     FORBID_TAGS: ['form', 'input', 'select', 'textarea', 'button'],
   })
   for (const el of safe.querySelectorAll('*')) {
-    if (el.hasAttribute('style')) el.setAttribute('style', cssUrls(el.getAttribute('style'), base))
+    if (el.hasAttribute('style')) el.setAttribute('style', cssUrls(el.getAttribute('style'), base, assets))
     if (el.hasAttribute('src')) {
-      const v = safeUrl(el.getAttribute('src'), base, true)
+      const v = resource(el.getAttribute('src'), base, assets)
       if (v) el.setAttribute('src', v)
       else el.removeAttribute('src')
     }
@@ -113,18 +139,23 @@ function scrub(markup, base, source = false) {
   return { markup: holder.innerHTML, body, title, links: [...links].slice(0, 50) }
 }
 
-export function parsePage({ html, styles = {}, url, failed = 0 }) {
+export function parsePage({ html, styles = {}, url, failed = 0, assets, rendered = false }) {
+  if (assets) assets.budget = 16000000
   const wrapper = document.createElement('template')
   wrapper.innerHTML = html
   const css = [...wrapper.content.querySelectorAll('style,link[rel~=stylesheet]')]
     .map((el) => {
-      if (el.localName === 'style') return cssUrls(el.textContent, url)
-      const file = styles[safeUrl(el.getAttribute('href'), url)]
-      return file ? cssUrls(file.text, file.url) : ''
+      if (el.localName === 'style') return cssUrls(el.textContent, url, assets)
+      const href = el.getAttribute('href')
+      const file = (assets && styles[href]) || styles[safeUrl(href, url)]
+      if (!file && assets) failed++
+      const text = file ? cssUrls(file.text, file.url || url, assets) : ''
+      const media = el.getAttribute('media')
+      return media && !/[{}<>]/.test(media) ? '@media ' + media + ' {\n' + text + '\n}' : text
     })
     .join('\n')
-  const original = scrub(html, url, true)
-  return { ...original, css, url, failed }
+  const original = scrub(html, url, true, assets)
+  return { ...original, css, url, failed, rendered, archive: !!assets }
 }
 
 const csp =
@@ -159,13 +190,13 @@ const properties = (
   'display position z-index box-sizing top right bottom left float clear visibility overflow-x overflow-y isolation opacity ' +
   'width min-width max-width height min-height max-height aspect-ratio margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left ' +
   'flex-direction flex-wrap flex-grow flex-shrink flex-basis justify-content justify-items justify-self align-items align-content align-self column-gap row-gap order grid-template-columns grid-template-rows grid-auto-flow grid-column-start grid-column-end grid-row-start grid-row-end ' +
-  'color font-family font-size font-weight font-style line-height letter-spacing text-align text-decoration-line text-transform text-shadow text-overflow text-indent white-space word-break overflow-wrap vertical-align list-style-type ' +
+  'direction color font-family font-size font-weight font-style line-height letter-spacing text-align text-decoration-line text-decoration-color text-decoration-style text-transform text-shadow text-overflow text-indent white-space word-break overflow-wrap vertical-align list-style-type ' +
   'background-color background-image background-size background-clip background-position background-repeat background-attachment border-top border-right border-bottom border-left border-radius box-shadow outline object-position object-fit transform transform-origin filter backdrop-filter mix-blend-mode cursor clip-path fill stroke stroke-width'
 ).split(' ')
 const typed =
   /^(min-|max-)?(width|height)$|^(top|left|bottom|right|grid-template-columns|grid-template-rows|flex-basis|margin-.+|padding-.+|line-height)$/
 const inherited = new Set(
-  'color font-family font-size font-weight font-style line-height letter-spacing text-align text-transform text-shadow text-indent white-space word-break overflow-wrap list-style-type visibility cursor fill stroke stroke-width'.split(
+  'direction color font-family font-size font-weight font-style line-height letter-spacing text-align text-transform text-shadow text-indent white-space word-break overflow-wrap list-style-type visibility cursor fill stroke stroke-width'.split(
     ' ',
   ),
 )
@@ -174,9 +205,9 @@ const ignored = /^(title|style|script|link|meta|defs|linearGradient|radialGradie
 function nodes(d) {
   return [d.body, ...d.body.querySelectorAll('*')].filter((el) => !ignored.test(el.localName))
 }
-function stylesFor(el) {
-  const c = el.ownerDocument.defaultView.getComputedStyle(el)
-  const map = el.computedStyleMap?.()
+function stylesFor(el, pseudo, computed) {
+  const c = computed || el.ownerDocument.defaultView.getComputedStyle(el, pseudo)
+  const map = pseudo ? null : el.computedStyleMap?.()
   const values = {}
   for (const prop of properties) {
     let v = c.getPropertyValue(prop)
@@ -215,6 +246,19 @@ function decls(full, base, parent) {
     out[key] = v
   }
   return out
+}
+const pseudoTypes = ['::before', '::after']
+function decorations(el, full, defaults, blank) {
+  if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return {}
+  const output = {}
+  for (const type of pseudoTypes) {
+    const computed = el.ownerDocument.defaultView.getComputedStyle(el, type)
+    if (!computed.content || computed.content === 'none' || computed.content === 'normal') continue
+    const base = (defaults[type] ??= { ...stylesFor(blank.body, type), _parent: defaults.body })
+    const props = decls(stylesFor(el, type, computed), base, full)
+    output[type] = { content: computed.content, ...props }
+  }
+  return output
 }
 function rects(es) {
   return es.map((el) => {
@@ -328,14 +372,17 @@ function buildMarkup(page, document, els, rows, faces) {
       names.set(stem, n)
       const name = stem + (n === 1 ? '' : '-' + n)
       groups.set(hash, name)
-      let prev = {}
-      parts.forEach((r, idx) => {
-        const diff = {}
-        for (const k of new Set([...Object.keys(prev), ...Object.keys(r)]))
-          if (r[k] !== prev[k]) diff[k] = r[k] ?? 'revert'
-        if (Object.keys(diff).length) rules[idx].push(rule(name, diff))
-        prev = r
-      })
+      for (const suffix of ['', ...pseudoTypes]) {
+        let prev = {}
+        parts.forEach((part, idx) => {
+          const r = suffix ? part[suffix] || {} : part
+          const diff = {}
+          for (const k of new Set([...Object.keys(prev), ...Object.keys(r)]))
+            if (!k.startsWith('::') && r[k] !== prev[k]) diff[k] = r[k] ?? 'revert'
+          if (Object.keys(diff).length) rules[idx].push(rule(name + suffix, diff))
+          prev = r
+        })
+      }
     }
     el.setAttribute('class', groups.get(hash))
   })
@@ -391,7 +438,9 @@ export async function convert(page, opt, step, signal) {
     const els = nodes(d)
     if (els.length > 3400) throw Error('This page has over 3,400 elements. Pick a smaller page.')
     if (!d.body.textContent.trim() && !d.body.querySelector('img,svg'))
-      throw Error('No static content. This site may require JavaScript or sign-in.')
+      throw Error(
+        'No static content. For a public JavaScript page, try Open file with a saved Chrome .mhtml archive.',
+      )
     const defaults = {},
       rows = [],
       original = [],
@@ -412,7 +461,10 @@ export async function convert(page, opt, step, signal) {
           defaults[tag] = { ...baseStyles(blank.contentDocument, tag), _parent: defaults.body }
         const full = stylesFor(el)
         measured.set(el, full)
-        row.push(decls(full, defaults[tag], measured.get(el.parentElement)))
+        row.push({
+          ...decls(full, defaults[tag], measured.get(el.parentElement)),
+          ...decorations(el, full, defaults, blank.contentDocument),
+        })
         if (i % 250 === 249) {
           signal.throwIfAborted()
           await pause()
