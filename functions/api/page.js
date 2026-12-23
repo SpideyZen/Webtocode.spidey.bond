@@ -67,22 +67,43 @@ async function read(response, limit) {
   }
 }
 
-const canRender = (env) => /^[0-9a-f]{32}$/i.test(env?.BROWSER_RUN_ACCOUNT_ID) && !!env.BROWSER_RUN_TOKEN
+// A pasted ID can contain line breaks or invisible characters on mobile.
+// Keep credentials separate from the small, public list of setup issues.
+function browserSettings(env) {
+  const clean = (value) => (typeof value === 'string' ? value.trim() : '')
+  const accountId = clean(env?.BROWSER_RUN_ACCOUNT_ID)
+    .replace(/[\s\u200b-\u200d\u2060]/gu, '')
+    .toLowerCase()
+  const token = clean(env?.BROWSER_RUN_TOKEN).replace(/^Bearer[ \t]+/i, '')
+  const issues = []
+  if (!accountId) issues.push('account_id_missing')
+  else if (!/^[a-f0-9]{32}$/.test(accountId)) issues.push('account_id_invalid')
+  if (!token) issues.push('token_missing')
+  else if (
+    !/^[A-Za-z0-9._~+/-]+=*$/.test(token) ||
+    (/^[0-9a-f]{32}$/i.test(token) && token.toLowerCase() === accountId)
+  )
+    issues.push('token_invalid')
+  return { accountId, token, issues }
+}
 
-export function onRequestGet({ env }) {
-  return Response.json({ browser: canRender(env) }, { headers: { 'Cache-Control': 'no-store' } })
+export function onRequestGet({ env, request }) {
+  const { issues } = browserSettings(env)
+  // This checks local configuration only. It never consumes Browser Run quota.
+  const status = { browser: issues.length === 0 }
+  if (new URL(request.url).searchParams.get('setup') === '1') status.issues = issues
+  return Response.json(status, { headers: { 'Cache-Control': 'no-store' } })
 }
 
 // Runs only in the operator's isolated Browser Run account. Never forward a
 // user's cookies, access token, request headers or custom browser commands.
-async function renderedPage(env, page) {
-  const endpoint =
-    'https://api.cloudflare.com/client/v4/accounts/' + env.BROWSER_RUN_ACCOUNT_ID + '/browser-run/content'
+async function renderedPage({ accountId, token }, page) {
+  const endpoint = 'https://api.cloudflare.com/client/v4/accounts/' + accountId + '/browser-run/content'
   const response = await fetch(endpoint, {
     method: 'POST',
     redirect: 'manual',
     signal: AbortSignal.timeout(24000),
-    headers: { Authorization: 'Bearer ' + env.BROWSER_RUN_TOKEN, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       url: page.url,
       gotoOptions: { waitUntil: 'networkidle2', timeout: 18000 },
@@ -90,6 +111,10 @@ async function renderedPage(env, page) {
       viewport: { width: 1440, height: 900 },
     }),
   })
+  if (response.status === 401 || response.status === 403)
+    throw Error(
+      'Browser Run access denied. Check the account ID and Browser Run Edit permission for this token.',
+    )
   if (response.status === 429)
     throw Error('Browser busy or daily quota reached. Try a saved MHTML file instead.')
   if (!response.ok)
@@ -128,7 +153,9 @@ export async function onRequestPost({ request, env }) {
     })
     if (!user.ok || !(await user.json()).id) return fail('Sign in again to build a page.', 401)
     const { url, render = false } = JSON.parse(await read(request, 5000))
-    if (render && !canRender(env))
+    if (typeof render !== 'boolean') return fail('Invalid render option.', 400)
+    const browser = render ? browserSettings(env) : null
+    if (browser?.issues.length)
       return fail('JavaScript rendering is not configured. Open a saved Chrome archive instead.', 503)
     const hosts = new Map()
     async function get(raw, css = false) {
@@ -167,7 +194,7 @@ export async function onRequestPost({ request, env }) {
     const links = []
     // Limit input before parsing. Only read public stylesheets linked by this document.
     if (render) await page.response.body?.cancel()
-    const raw = render ? await renderedPage(env, page) : await read(page.response, 1800000)
+    const raw = render ? await renderedPage(browser, page) : await read(page.response, 1800000)
     const trimmed = new HTMLRewriter()
       .on('script, iframe, object, embed, noscript, template, meta[http-equiv]', {
         element(el) {
