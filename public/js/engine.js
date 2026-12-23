@@ -240,7 +240,7 @@ const properties = (
   'width min-width max-width height min-height max-height aspect-ratio margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left ' +
   'flex-direction flex-wrap flex-grow flex-shrink flex-basis justify-content justify-items justify-self align-items align-content align-self column-gap row-gap order grid-template-columns grid-template-rows grid-auto-flow grid-auto-columns grid-auto-rows grid-template-areas grid-column-start grid-column-end grid-row-start grid-row-end ' +
   'direction color font-family font-size font-weight font-style line-height letter-spacing text-align text-decoration-line text-decoration-color text-decoration-style text-transform text-shadow text-overflow text-underline-offset text-decoration-thickness text-wrap-style color-scheme font-synthesis font-feature-settings -webkit-font-smoothing font-stretch font-variant-numeric font-kerning tab-size text-indent white-space word-break overflow-wrap vertical-align list-style-type ' +
-  'background-color background-image background-size background-clip background-position background-repeat background-attachment border-top border-right border-bottom border-left border-radius box-shadow outline object-position object-fit transform transform-origin filter backdrop-filter mix-blend-mode cursor clip-path translate rotate scale perspective transform-style will-change backface-visibility writing-mode list-style-position table-layout border-collapse border-spacing caption-side -webkit-line-clamp -webkit-box-orient -webkit-text-fill-color -webkit-text-stroke-width fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset vector-effect'
+  'background-color background-image background-size background-clip background-position background-repeat background-attachment border-top border-right border-bottom border-left border-radius box-shadow outline object-position object-fit transform transform-origin filter backdrop-filter mix-blend-mode cursor clip-path translate rotate scale perspective transform-style transform-box will-change container-type mask-image mask-position mask-size mask-repeat mask-mode mask-composite backface-visibility writing-mode list-style-position table-layout border-collapse border-spacing caption-side -webkit-line-clamp -webkit-box-orient -webkit-text-fill-color -webkit-text-stroke-width fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset vector-effect'
 ).split(' ')
 const typed =
   /^(min-|max-)?(width|height)$|^(top|left|bottom|right|grid-template-columns|grid-template-rows|flex-basis|margin-.+|padding-.+|line-height)$/
@@ -306,6 +306,35 @@ function decorations(el, full, defaults, blank) {
     if (!computed.content || computed.content === 'none' || computed.content === 'normal') continue
     const base = (defaults[type] ??= { ...stylesFor(blank.body, type), _parent: defaults.body })
     const props = decls(stylesFor(el, type, computed), base, full)
+    // CSSOM can return used pixel widths for pseudo-elements even when
+    // they stretch between opposite edges. Keep those boxes responsive.
+    if (computed.position === 'absolute' && full.position !== 'static') {
+      const fits = (length, size, sides) => {
+        if (!length?.endsWith('px') || !size) return false
+        let extent = parseFloat(length)
+        for (const side of sides) {
+          extent += parseFloat(computed.getPropertyValue('margin-' + side)) || 0
+          if (computed.boxSizing === 'content-box') {
+            extent += parseFloat(computed.getPropertyValue('padding-' + side)) || 0
+            extent += parseFloat(computed.getPropertyValue('border-' + side + '-width')) || 0
+          }
+        }
+        return Math.abs(extent - size) < 0.6
+      }
+      if (
+        computed.left === '0px' &&
+        computed.right === '0px' &&
+        fits(computed.width, el.clientWidth, ['left', 'right'])
+      )
+        delete props.width
+      if (
+        computed.top === '0px' &&
+        computed.bottom === '0px' &&
+        fits(computed.height, el.clientHeight, ['top', 'bottom'])
+      )
+        delete props.height
+    }
+    if (computed.pointerEvents === 'none') props['pointer-events'] = 'none'
     output[type] = { content: computed.content, ...props }
   }
   return output
