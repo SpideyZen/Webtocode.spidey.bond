@@ -1,3 +1,4 @@
+import { breakpoints, effects, reconstruct, sampleWidths } from './rebuild.js'
 import { clean } from './vendor.js'
 
 export const sizes = [1920, 1440, 768, 390]
@@ -11,7 +12,7 @@ const tags =
     .toLowerCase()
     .split(' ')
 const attrs =
-  'alt class id href src width height dir lang open role title style value placeholder type colspan rowspan viewbox d fill stroke stroke-linecap stroke-linejoin stroke-width cx cy x y x1 y1 x2 y2 rx ry r points offset stop-color stop-opacity transform opacity clip-path fill-rule fill-opacity stroke-opacity preserveaspectratio gradientunits gradienttransform'.split(
+  'hidden tabindex alt class id href src width height dir lang open role title style value placeholder type colspan rowspan viewbox d fill stroke stroke-linecap stroke-linejoin stroke-width cx cy x y x1 y1 x2 y2 rx ry r points offset stop-color stop-opacity transform opacity clip-path fill-rule fill-opacity stroke-opacity preserveaspectratio gradientunits gradienttransform'.split(
     ' ',
   )
 function safeUrl(raw, base, image = false) {
@@ -62,17 +63,20 @@ function scrub(markup, base, source = false, assets) {
   const fragment = template.content
   if (source && fragment.querySelector('input[type=password]'))
     throw Error('This page requires sign-in. Choose a public page without a login form.')
-  const bodyAttrs = markup.match(/<body\b[^>]*>/i)?.[0]
-  const head = document.createElement('template')
-  if (bodyAttrs) head.innerHTML = bodyAttrs.replace(/^<body/i, '<div') + '</div>'
-  const info = head.content.firstElementChild
-  const body = ['id', 'class', 'dir', 'lang', 'style']
-    .map((k) => {
-      let v = info?.getAttribute(k)
-      if (!v) return ''
-      return ' ' + k + '="' + esc(k === 'style' ? cssUrls(v, base, assets) : v) + '"'
-    })
-    .join('')
+  function containerAttrs(bodyAttrs) {
+    const head = document.createElement('template')
+    if (bodyAttrs) head.innerHTML = bodyAttrs.replace(/^<(?:body|html)/i, '<div') + '</div>'
+    const info = head.content.firstElementChild
+    return ['id', 'class', 'dir', 'lang', 'style']
+      .map((k) => {
+        let v = info?.getAttribute(k)
+        if (!v) return ''
+        return ' ' + k + '="' + esc(k === 'style' ? cssUrls(v, base, assets) : v) + '"'
+      })
+      .join('')
+  }
+  const body = containerAttrs(markup.match(/<body\b[^>]*>/i)?.[0])
+  const root = containerAttrs(markup.match(/<html\b[^>]*>/i)?.[0])
   const title = (fragment.querySelector('title')?.textContent.trim() || new URL(base).hostname).slice(0, 160)
   const links = new Set()
   for (const el of fragment.querySelectorAll(
@@ -91,11 +95,43 @@ function scrub(markup, base, source = false, assets) {
         img.setAttribute('src', candidate.trim().split(/[ ,]/)[0])
     }
   }
-  for (const el of fragment.querySelectorAll('form,input,select,textarea,button')) {
+  // Normalize declarative controls before dropping all source data attributes.
+  if (source)
+    for (const el of fragment.querySelectorAll(
+      'button,a[aria-expanded],a[role],a[data-bs-toggle],a[data-toggle],[role=button],[role=tab]',
+    )) {
+      const mode = el.getAttribute('data-bs-toggle') || el.getAttribute('data-toggle')
+      const ref =
+        el.getAttribute('data-bs-target') ||
+        el.getAttribute('data-target') ||
+        el.getAttribute('data-accordion-target') ||
+        el.getAttribute('href')
+      const id = el.getAttribute('aria-controls') || (/^#[\w-]+$/.test(ref) ? ref.slice(1) : '')
+      const panel = id ? fragment.getElementById(id) : null
+      if (!panel || panel.contains(el)) continue
+      if (mode === 'tab' || mode === 'pill' || el.getAttribute('role') === 'tab') {
+        el.setAttribute('role', 'tab')
+        if (!el.hasAttribute('aria-selected'))
+          el.setAttribute(
+            'aria-selected',
+            String(el.classList.contains('active') || panel.classList.contains('active')),
+          )
+      } else if (!el.hasAttribute('aria-expanded')) {
+        if (
+          !['collapse', 'dropdown'].includes(mode) &&
+          !el.hasAttribute('data-accordion-target') &&
+          !panel.hidden
+        )
+          continue
+        el.setAttribute('aria-expanded', String(!panel.hidden && panel.classList.contains('show')))
+      }
+      el.setAttribute('aria-controls', id)
+    }
+  for (const el of fragment.querySelectorAll('form,input,select,textarea')) {
     const label = document.createElement(el.localName === 'form' ? 'div' : 'span')
     for (const a of ['class', 'id', 'style'])
       if (el.hasAttribute(a)) label.setAttribute(a, el.getAttribute(a))
-    if (el.localName === 'button' || el.localName === 'form') label.append(...el.childNodes)
+    if (el.localName === 'form') label.append(...el.childNodes)
     else label.textContent = el.getAttribute('placeholder') || ''
     el.replaceWith(label)
   }
@@ -104,9 +140,15 @@ function scrub(markup, base, source = false, assets) {
     ALLOWED_ATTR: attrs,
     ALLOW_DATA_ATTR: false,
     RETURN_DOM_FRAGMENT: true,
-    FORBID_TAGS: ['form', 'input', 'select', 'textarea', 'button'],
+    FORBID_TAGS: ['form', 'input', 'select', 'textarea'],
   })
   for (const el of safe.querySelectorAll('*')) {
+    if (el.localName === 'button') {
+      el.setAttribute('type', 'button')
+      el.removeAttribute('value')
+    }
+    if (el.hasAttribute('tabindex') && !/^(-1|0)$/.test(el.getAttribute('tabindex')))
+      el.removeAttribute('tabindex')
     if (el.hasAttribute('style')) el.setAttribute('style', cssUrls(el.getAttribute('style'), base, assets))
     if (el.hasAttribute('src')) {
       const v = resource(el.getAttribute('src'), base, assets)
@@ -117,6 +159,7 @@ function scrub(markup, base, source = false, assets) {
       const ref = el.getAttribute('href')
       el.removeAttribute('href')
       if (el.localName === 'use' && /^#[\w-]+$/.test(ref)) el.setAttribute('href', ref)
+      if (el.localName === 'a' && !source && /^#(?:p\d+-)?part-\d+$/.test(ref)) el.setAttribute('href', ref)
       if (el.localName === 'a' && source) {
         const dest = safeUrl(ref, base)
         if (dest) {
@@ -136,7 +179,7 @@ function scrub(markup, base, source = false, assets) {
   }
   const holder = document.createElement('div')
   holder.append(safe)
-  return { markup: holder.innerHTML, body, title, links: [...links].slice(0, 50) }
+  return { markup: holder.innerHTML, root, body, title, links: [...links].slice(0, 50) }
 }
 
 export function parsePage({ html, styles = {}, url, failed = 0, assets, rendered = false }) {
@@ -160,15 +203,22 @@ export function parsePage({ html, styles = {}, url, failed = 0, assets, rendered
 
 const csp =
   "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src https: data:; font-src https: data:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; connect-src 'none'"
-export function doc(page, rebuilt = false) {
-  let { markup, body } = rebuilt ? scrub(page.html, page.url) : page
+export function doc(page, rebuilt = false, play = false) {
+  const interactive = rebuilt && play
+  let { markup, body, root = '' } = rebuilt ? scrub(page.html, page.url) : page
   const css = rebuilt ? cssUrls(page.code, page.url) : page.css
   return (
-    '<!doctype html><html><head><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="' +
+    '<!doctype html><html' +
+    root +
+    '><head><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="' +
     csp +
     '"><meta name="referrer" content="no-referrer"><style>' +
     css +
-    '</style><style>*{animation:none!important;transition:none!important;scroll-behavior:auto!important;scrollbar-width:none!important}a,button{pointer-events:none!important}::-webkit-scrollbar{display:none}</style></head><body' +
+    '</style><style>' +
+    (interactive
+      ? ''
+      : '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}a,button{pointer-events:none!important}') +
+    '*{scrollbar-width:none!important}::-webkit-scrollbar{display:none}</style></head><body' +
     body +
     '>' +
     markup +
@@ -185,18 +235,17 @@ export function mount(iframe, html, width = 1440, height = Math.round(width * 0.
   iframe.style.height = height + 'px'
   iframe.srcdoc = html
 }
-const attrsToDrop = ['style', 'class', 'value', 'role']
 const properties = (
   'display position z-index box-sizing top right bottom left float clear visibility overflow-x overflow-y isolation opacity ' +
   'width min-width max-width height min-height max-height aspect-ratio margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left ' +
-  'flex-direction flex-wrap flex-grow flex-shrink flex-basis justify-content justify-items justify-self align-items align-content align-self column-gap row-gap order grid-template-columns grid-template-rows grid-auto-flow grid-column-start grid-column-end grid-row-start grid-row-end ' +
-  'direction color font-family font-size font-weight font-style line-height letter-spacing text-align text-decoration-line text-decoration-color text-decoration-style text-transform text-shadow text-overflow text-indent white-space word-break overflow-wrap vertical-align list-style-type ' +
-  'background-color background-image background-size background-clip background-position background-repeat background-attachment border-top border-right border-bottom border-left border-radius box-shadow outline object-position object-fit transform transform-origin filter backdrop-filter mix-blend-mode cursor clip-path fill stroke stroke-width'
+  'flex-direction flex-wrap flex-grow flex-shrink flex-basis justify-content justify-items justify-self align-items align-content align-self column-gap row-gap order grid-template-columns grid-template-rows grid-auto-flow grid-auto-columns grid-auto-rows grid-template-areas grid-column-start grid-column-end grid-row-start grid-row-end ' +
+  'direction color font-family font-size font-weight font-style line-height letter-spacing text-align text-decoration-line text-decoration-color text-decoration-style text-transform text-shadow text-overflow text-underline-offset text-decoration-thickness text-wrap-style color-scheme font-synthesis font-feature-settings -webkit-font-smoothing font-stretch font-variant-numeric font-kerning tab-size text-indent white-space word-break overflow-wrap vertical-align list-style-type ' +
+  'background-color background-image background-size background-clip background-position background-repeat background-attachment border-top border-right border-bottom border-left border-radius box-shadow outline object-position object-fit transform transform-origin filter backdrop-filter mix-blend-mode cursor clip-path translate rotate scale perspective transform-style will-change backface-visibility writing-mode list-style-position table-layout border-collapse border-spacing caption-side -webkit-line-clamp -webkit-box-orient -webkit-text-fill-color -webkit-text-stroke-width fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset vector-effect'
 ).split(' ')
 const typed =
   /^(min-|max-)?(width|height)$|^(top|left|bottom|right|grid-template-columns|grid-template-rows|flex-basis|margin-.+|padding-.+|line-height)$/
 const inherited = new Set(
-  'direction color font-family font-size font-weight font-style line-height letter-spacing text-align text-transform text-shadow text-indent white-space word-break overflow-wrap list-style-type visibility cursor fill stroke stroke-width'.split(
+  'color-scheme font-synthesis font-feature-settings -webkit-font-smoothing direction color font-family font-size font-weight font-style line-height letter-spacing text-align text-transform text-shadow text-indent white-space word-break overflow-wrap list-style-type visibility cursor fill stroke stroke-width'.split(
     ' ',
   ),
 )
@@ -222,8 +271,8 @@ function stylesFor(el, pseudo, computed) {
   }
   return values
 }
-function baseStyles(blank, tag) {
-  let el = tag === 'body' ? blank.body : blank.createElement(tag)
+function baseStyles(blank, tag, namespace) {
+  const el = tag === 'body' ? blank.body : blank.createElementNS(namespace, tag)
   if (el !== blank.body) blank.body.append(el)
   let result = stylesFor(el)
   if (el !== blank.body) el.remove()
@@ -235,8 +284,9 @@ function decls(full, base, parent) {
     const v = full[key]
     if (!v || (v === base[key] && (!inherited.has(key) || !parent || v === parent[key]))) continue
     if (inherited.has(key) && parent?.[key] === v && base[key] === base._parent?.[key]) continue
-    if (key.startsWith('border-') && v.startsWith('0px none')) continue
+    if (key.startsWith('border-') && v.startsWith('0px none') && base[key]?.startsWith('0px none')) continue
     if (key === 'outline' && v.includes('none')) continue
+    if ((key === 'text-decoration-color' || key === '-webkit-text-fill-color') && v === full.color) continue
     if (
       (key === 'stroke' || key === 'fill' || key === 'stroke-width') &&
       full.fill === 'rgb(0, 0, 0)' &&
@@ -282,8 +332,8 @@ function score(a, b, width) {
   let count = 0,
     sum = 0
   const slices = levels.map(() => [0, 0])
-  const viewport = width === 390 ? 844 : width === 768 ? 1024 : width === 1920 ? 1080 : 900
-  const height = Math.max(...a.map((r) => r[1] + r[3]), viewport)
+  const viewport = heightFor(width)
+  const height = Math.max(...a.map((r) => (r ? r[1] + r[3] : 0)), viewport)
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     const x = a[i],
       y = b[i]
@@ -309,11 +359,140 @@ function score(a, b, width) {
   const pct = (s, n) => (n ? Math.min(100, +((s / n) * 100).toFixed(2)) : null)
   return { match: pct(sum, count), scroll: slices.map((s) => pct(...s)) }
 }
-function formatHTML(root) {
+// Compare the rendered output with the reference. Each trial is scoped to
+// one responsive range, and discarded if it moves the layout farther away.
+const repairProps = [
+  'font-size font-family font-weight font-style line-height letter-spacing white-space word-break text-transform text-align color background-color border-radius display',
+  'box-sizing width height min-width max-width min-height max-height padding-top padding-right padding-bottom padding-left margin-top margin-right margin-bottom margin-left row-gap column-gap flex-shrink flex-grow align-items align-self justify-content vertical-align',
+].map((s) => s.split(' '))
+function locationSelector(el, counts) {
+  const path = []
+  for (let node = el; node && node.localName !== 'html'; node = node.parentElement) {
+    const cls = node.getAttribute('class')
+    if (!cls || !/^[a-z][a-z0-9-]*$/.test(cls)) return ''
+    const unique = counts.get(cls) === 1
+    path.unshift(
+      '.' + cls + (unique ? '' : ':nth-child(' + ([...node.parentElement.children].indexOf(node) + 1) + ')'),
+    )
+    if (unique) break
+    if (path.length > 7) return ''
+  }
+  return path.join(' > ')
+}
+function repairRules(src, dst, reference, actual, keys) {
+  const counts = new Map(),
+    rules = new Map()
+  for (const el of dst) {
+    const cls = el.getAttribute('class')
+    counts.set(cls, (counts.get(cls) || 0) + 1)
+  }
+  let count = 0
+  for (let i = 0; i < dst.length && count < 64; i++) {
+    const a = reference[i],
+      b = actual[i]
+    if (!a[2] && !b[2]) continue
+    if (!a.some((v, j) => (j < 4 ? Math.abs(v - b[j]) > 0.5 : v !== b[j]))) continue
+    const el = dst[i]
+    if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') continue
+    const original = src[i].ownerDocument.defaultView.getComputedStyle(src[i])
+    const rebuilt = el.ownerDocument.defaultView.getComputedStyle(el)
+    const typedSource = src[i].computedStyleMap?.()
+    const changes = []
+    for (const key of keys) {
+      const raw = original.getPropertyValue(key)
+      if (raw === rebuilt.getPropertyValue(key)) continue
+      let value = raw
+      if (typedSource && typed.test(key)) value = typedSource.get(key)?.toString() || raw
+      // Never freeze an auto-sized box at its current pixel dimensions.
+      if (!typedSource && /width|height/.test(key)) continue
+      if (!value || /[;{}<>\\]|url\s*\(/i.test(value) || !CSS.supports(key, value)) continue
+      changes.push('  ' + key + ': ' + value + ';')
+    }
+    if (!changes.length) continue
+    const selector = locationSelector(el, counts)
+    if (!selector) continue
+    const text = changes.join('\n')
+    if (!rules.has(text)) rules.set(text, [])
+    rules.get(text).push(selector)
+    count++
+  }
+  return {
+    count,
+    css: [...rules].map(([text, selectors]) => selectors.join(',\n') + ' {\n' + text + '\n}').join('\n'),
+  }
+}
+function fit(result, src, dst, reference, width, cuts, index, signal) {
+  let measured = rects(dst)
+  let best = score(reference, measured, width)
+  const before = best.match
+  let adjusted = 0
+  if (dst.length !== src.length || !dst.length) return { ...best, before, adjusted }
+  const bounds = []
+  if (index) bounds.push('(max-width: ' + cuts[index] + 'px)')
+  if (cuts[index + 1]) bounds.push('(min-width: ' + (cuts[index + 1] + 1) + 'px)')
+  for (const keys of repairProps) {
+    if (best.match == null || best.match === 100) break
+    signal.throwIfAborted()
+    const { count, css } = repairRules(src, dst, reference, measured, keys)
+    if (!count) continue
+    const rule = bounds.length
+      ? '@media ' + bounds.join(' and ') + ' {\n' + css.replace(/^/gm, '  ') + '\n}'
+      : css
+    const doc = dst[0].ownerDocument
+    const trial = doc.createElement('style')
+    trial.textContent = rule
+    doc.head.append(trial)
+    const after = rects(dst)
+    const check = score(reference, after, width)
+    if (check.match > best.match && best.scroll.every((v, j) => v == null || check.scroll[j] >= v)) {
+      measured = after
+      best = check
+      adjusted += count
+      result.code += '\n/* Measured adjustments */\n' + rule + '\n'
+    } else trial.remove()
+  }
+  return { ...best, before, adjusted }
+}
+
+// Measure elements in the two viewports after scrolling. Sticky and fixed
+// elements can occupy different positions from those at document start.
+async function scrollScores(src, dst, width, signal) {
+  const frames = [src[0], dst[0]].map((el) => el.ownerDocument.defaultView)
+  const h = heightFor(width)
+  const ends = frames.map((w) => Math.max(0, w.document.documentElement.scrollHeight - h))
+  const out = []
+  for (const pos of levels) {
+    signal.throwIfAborted()
+    if (pos && !ends.some(Boolean)) {
+      out.push(out[0])
+      continue
+    }
+    frames.forEach((w, i) => w.scrollTo({ top: Math.round(ends[i] * pos), behavior: 'instant' }))
+    if (pos) await new Promise(requestAnimationFrame)
+    const a = rects(src),
+      b = rects(dst)
+    const visible = (r) =>
+      r && r[2] > 0 && r[3] > 0 && r[0] < width && r[0] + r[2] > 0 && r[1] < h && r[1] + r[3] > 0
+    const x = [],
+      y = []
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      if (visible(a[i]) || visible(b[i])) {
+        x.push(a[i])
+        y.push(b[i])
+      }
+    }
+    out.push(score(x, y, width).match)
+  }
+  for (const w of frames) w.scrollTo({ top: 0, behavior: 'instant' })
+  return out
+}
+
+function formatHTML(root, compact) {
   function line(el, depth) {
     const pad = '  '.repeat(depth),
       tag = el.localName
     if (
+      compact.has(el) ||
       !el.children.length ||
       el.namespaceURI !== 'http://www.w3.org/1999/xhtml' ||
       /^(pre|code|textarea)$/.test(tag) ||
@@ -321,7 +500,7 @@ function formatHTML(root) {
       [...el.children].some((e) => inlineTags.test(e.localName))
     )
       return pad + el.outerHTML
-    const start = el.cloneNode().outerHTML.split('</')[0]
+    const start = el.cloneNode(false).outerHTML.split('</')[0]
     return (
       pad +
       start +
@@ -336,77 +515,234 @@ function formatHTML(root) {
   }
   return line(root, 0)
 }
-function buildMarkup(page, document, els, rows, faces) {
-  const copy = document.body.cloneNode(true)
-  const targets = [copy, ...copy.querySelectorAll('*')].filter((el) => !ignored.test(el.localName))
-  const groups = new Map(),
-    names = new Map()
-  const rules = rows.map(() => [])
-  function rule(name, r) {
-    const pairs = Object.entries(r)
-    return pairs.length
-      ? '.' + name + ' {\n' + pairs.map(([k, v]) => '  ' + k + ': ' + v + ';').join('\n') + '\n}'
-      : ''
-  }
-  targets.forEach((el, i) => {
-    for (const a of attrsToDrop) el.removeAttribute(a)
-    const parts = rows.map((row) => row[i])
-    const hash = el.localName + JSON.stringify(parts)
-    if (!groups.has(hash)) {
-      let stem =
-        {
-          body: 'page',
-          a: 'link',
-          p: 'text',
-          h1: 'title',
-          h2: 'heading',
-          h3: 'subheading',
-          ul: 'list',
-          li: 'item',
-          img: 'image',
-          div: 'block',
-          span: 'label',
-        }[el.localName] || el.localName.toLowerCase()
-      if (el.localName === 'div') stem = { flex: 'row', grid: 'grid' }[parts[0]?.display] || stem
-      const n = (names.get(stem) || 0) + 1
-      names.set(stem, n)
-      const name = stem + (n === 1 ? '' : '-' + n)
-      groups.set(hash, name)
-      for (const suffix of ['', ...pseudoTypes]) {
-        let prev = {}
-        parts.forEach((part, idx) => {
-          const r = suffix ? part[suffix] || {} : part
-          const diff = {}
-          for (const k of new Set([...Object.keys(prev), ...Object.keys(r)]))
-            if (!k.startsWith('::') && r[k] !== prev[k]) diff[k] = r[k] ?? 'revert'
-          if (Object.keys(diff).length) rules[idx].push(rule(name + suffix, diff))
-          prev = r
-        })
+const scalable =
+  /^(?:(?:min-|max-)?(?:width|height)|(?:padding|margin)-\w+|(?:column|row)-gap|font-size|letter-spacing|border-radius|top|right|bottom|left)$/
+// Perturb the two viewport axes in opposite directions, then verify which
+// unit (if any) predicts the second measurement. No source selectors needed.
+function measureUnits(frame, els, row, width) {
+  const height = heightFor(width),
+    dw = 4,
+    dh = -17
+  frame.style.width = width + dw + 'px'
+  frame.style.height = height + dh + 'px'
+  try {
+    const view = frame.contentWindow
+    for (let i = 0; i < els.length; i++) {
+      let computed, map
+      for (const [key, text] of Object.entries(row[i])) {
+        if (!scalable.test(key) || !/^(-?[\d.]+)px$/.test(text)) continue
+        const v = parseFloat(text)
+        if (!v || !Number.isFinite(v)) continue
+        computed ??= view.getComputedStyle(els[i])
+        let probe = computed.getPropertyValue(key)
+        if (typed.test(key) && els[i].computedStyleMap) {
+          map ??= els[i].computedStyleMap()
+          probe = map.get(key)?.toString() || probe
+        }
+        if (!probe.endsWith('px')) continue
+        const change = parseFloat(probe) - v
+        if (Math.abs(change) < 0.008) continue
+        if (Math.abs(change - (dw * v) / width) < 0.003)
+          row[i][key] = Number(((100 * v) / width).toFixed(6)) + 'vw'
+        else if (Math.abs(change - (dh * v) / height) < 0.003)
+          row[i][key] = Number(((100 * v) / height).toFixed(6)) + 'vh'
       }
     }
-    el.setAttribute('class', groups.get(hash))
-  })
-  const code = ['/* WebToCode · ' + page.url.replaceAll('*/', '') + ' */', ...faces, ...rules[0]]
+  } finally {
+    frame.style.width = width + 'px'
+    frame.style.height = height + 'px'
+  }
+}
+// Recover viewport units only when one linear model predicts every measured
+// size. Preserve discrete layouts and CSS percentages from the typed style map.
+function fluidSizes(parts, widths) {
+  if (widths.length < 3) return
+  for (const key of Object.keys(parts[0])) {
+    if (!scalable.test(key)) continue
+    const values = parts.map((p) => (/^-?[\d.]+px$/.test(p[key]) ? parseFloat(p[key]) : NaN))
+    if (values.some((v) => !Number.isFinite(v)) || new Set(values).size < 3) continue
+    for (const unit of ['vw', 'vh']) {
+      const axis = unit === 'vw' ? widths : widths.map(heightFor)
+      const slope = (values[0] - values[1]) / (axis[0] - axis[1])
+      const offset = values[0] - slope * axis[0]
+      if (
+        !Number.isFinite(slope) ||
+        Math.abs(slope) > 8 ||
+        values.some((v, i) => Math.abs(v - (slope * axis[i] + offset)) > 0.001)
+      )
+        continue
+      const term = Number((slope * 100).toFixed(6)) + unit
+      const css =
+        Math.abs(offset) < 0.001
+          ? term
+          : 'calc(' + term + (offset < 0 ? ' - ' : ' + ') + Number(Math.abs(offset).toFixed(4)) + 'px)'
+      for (const part of parts) part[key] = css
+      break
+    }
+  }
+}
+// Read a bounded number of height-dependent visual states. Only selectors
+// are used for discovery. The exported values come from a second measurement.
+function heightRules(frame, els, entries, widths, cuts, signal) {
+  const doc = frame.contentDocument
+  const lookup = new Map(entries.map(({ node, i }) => [els[i], node]))
+  const counts = new Map()
+  for (const { node } of entries) {
+    const cls = node.getAttribute('class')
+    counts.set(cls, (counts.get(cls) || 0) + 1)
+  }
+  const overrides = []
+  let budget = 3
+  for (const sheet of doc.styleSheets)
+    for (const media of sheet.cssRules) {
+      if (!media.media || !budget) continue
+      const query = media.media.mediaText
+      const match = query.match(/\((min|max)-height:\s*(\d+)px\)/i)
+      if (!match || !/^(\((?:min|max)-(?:width|height):\s*\d+px\)(?: and )?)+$/i.test(query)) continue
+      const edge = +match[2]
+      if (edge < 240 || edge > 2000) continue
+      budget--
+      const targets = new Map()
+      for (const rule of [...media.cssRules].slice(0, 80)) {
+        if (!rule.selectorText || !rule.style || targets.size > 80) continue
+        let matches
+        try {
+          matches = doc.querySelectorAll(rule.selectorText)
+        } catch {
+          continue
+        }
+        for (const element of matches) {
+          if (targets.size >= 80 || !lookup.has(element)) continue
+          const keys = targets.get(element) || new Set()
+          for (const prop of rule.style) if (properties.includes(prop)) keys.add(prop)
+          if (keys.size) targets.set(element, keys)
+        }
+      }
+      if (!targets.size) continue
+      const min = +(query.match(/\(min-width:\s*(\d+)px\)/)?.[1] || 0)
+      const max = +(query.match(/\(max-width:\s*(\d+)px\)/)?.[1] || Infinity)
+      const below = match[1] === 'max'
+      for (const [index, width] of widths.entries()) {
+        if (width < min || width > max) continue
+        signal.throwIfAborted()
+        frame.style.width = width + 'px'
+        frame.style.height = heightFor(width) + 'px'
+        const normal = doc.defaultView.matchMedia(query).matches
+        const alternate = normal ? edge + (below ? 1 : -1) : edge
+        const values = [...targets].map(([el, keys]) => ({ el, keys, before: stylesFor(el) }))
+        frame.style.height = alternate + 'px'
+        const rules = []
+        for (const { el, keys, before } of values) {
+          const after = stylesFor(el)
+          const changes = []
+          for (const key of keys)
+            if (after[key] && before[key] !== after[key] && !/[;{}<>\\]|url\s*\(/i.test(after[key])) {
+              changes.push('    ' + key + ': ' + after[key] + ';')
+            }
+          const selector = locationSelector(lookup.get(el), counts)
+          if (changes.length && selector) rules.push('  ' + selector + ' {\n' + changes.join('\n') + '\n  }')
+        }
+        if (!rules.length) continue
+        const bounds = [
+          (normal ? !below : below)
+            ? '(max-height: ' + alternate + 'px)'
+            : '(min-height: ' + alternate + 'px)',
+        ]
+        const lo = Math.max(min, cuts[index + 1] != null ? cuts[index + 1] + 1 : 0)
+        const hi = Math.min(max, cuts[index] ?? Infinity)
+        if (lo) bounds.push('(min-width: ' + lo + 'px)')
+        if (Number.isFinite(hi)) bounds.push('(max-width: ' + hi + 'px)')
+        overrides.push('@media ' + bounds.join(' and ') + ' {\n' + rules.join('\n') + '\n}')
+      }
+    }
+  return overrides
+}
+
+function buildMarkup(page, d, els, rows, faces, widths, bank, prefix, roots, frame, signal) {
+  const { root, entries, ref, fragments, controls, landmarks } = reconstruct(page, els, rows, prefix)
+  const cuts = breakpoints(d, widths)
+  const groups = new Map(),
+    names = new Map(),
+    compact = new WeakSet()
+  const rules = rows.map(() => [])
+  function rule(name, r) {
+    return (
+      '.' +
+      name +
+      ' {\n' +
+      Object.entries(r)
+        .map(([k, v]) => '  ' + k + ': ' + ref(v) + ';')
+        .join('\n') +
+      '\n}'
+    )
+  }
+  function compile(name, parts) {
+    for (const suffix of ['', ...pseudoTypes, ':hover', '@motion']) {
+      let prev = {}
+      parts.forEach((part, idx) => {
+        const values = suffix ? part[suffix] || {} : part
+        const diff = {}
+        for (const k of new Set([...Object.keys(prev), ...Object.keys(values)])) {
+          if (!/^[:@]/.test(k) && values[k] !== prev[k]) diff[k] = values[k] ?? 'revert'
+        }
+        if (Object.keys(diff).length) {
+          const motion = suffix === '@motion'
+          const block = rule(name + (motion ? '' : suffix), diff)
+          rules[idx].push(
+            motion
+              ? '@media (prefers-reduced-motion: no-preference) {\n' + block.replace(/^/gm, '  ') + '\n}'
+              : block,
+          )
+        }
+        prev = values
+      })
+    }
+  }
+  const rootName = prefix + 'document'
+  fluidSizes(roots, widths)
+  compile(rootName, roots)
+  for (const { node, i, stem } of entries) {
+    const parts = rows.map((row) => row[i])
+    fluidSizes(parts, widths)
+    if (parts.some((p) => /pre|break-spaces/.test(p['white-space']))) compact.add(node)
+    const hash = stem + '|' + node.localName + JSON.stringify(parts)
+    if (!groups.has(hash)) {
+      const n = (names.get(stem) || 0) + 1
+      names.set(stem, n)
+      const name = prefix + stem + (n === 1 ? '' : '-' + n)
+      groups.set(hash, name)
+      compile(name, parts)
+    }
+    node.setAttribute('class', groups.get(hash))
+  }
+  const code = ['/* WebToCode · ' + page.url.replaceAll('*/', '') + ' */', ...faces]
+  for (const [frames, name] of bank) code.push('@keyframes ' + name + ' {\n' + frames + '\n}')
+  code.push(...rules[0])
   for (let i = 1; i < rows.length; i++)
     if (rules[i].length) {
       code.push(
-        '@media (max-width: ' +
-          Math.floor((sizes[i - 1] + sizes[i]) / 2) +
-          'px) {\n' +
-          rules[i].join('\n').replace(/^/gm, '  ') +
-          '\n}',
+        '@media (max-width: ' + cuts[i] + 'px) {\n' + rules[i].join('\n').replace(/^/gm, '  ') + '\n}',
       )
     }
+  if (widths.length > 1) code.push(...heightRules(frame, els, entries, widths, cuts, signal))
+  const lang = d.documentElement.lang || root.lang || (/[\u0980-\u09FF]/.test(root.textContent) ? 'bn' : 'en')
+  const dir = d.documentElement.dir
+  const html =
+    '<!doctype html>\n<html class="' +
+    rootName +
+    '" lang="' +
+    esc(lang) +
+    '"' +
+    (dir ? ' dir="' + esc(dir) + '"' : '') +
+    '>\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' +
+    esc(page.title) +
+    '</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n' +
+    formatHTML(root, compact) +
+    '\n</html>'
   return {
-    html:
-      '<!doctype html>\n<html lang="' +
-      (/[\u0980-\u09FF]/.test(copy.textContent) ? 'bn' : 'en') +
-      '">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>' +
-      esc(page.title) +
-      '</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n' +
-      formatHTML(copy) +
-      '\n</html>',
-    code: code.join('\n\n') + '\n',
+    output: { html, code: code.join('\n\n') + '\n', controls, landmarks, animations: bank.size, fragments },
+    order: entries.map((e) => e.i),
+    cuts,
   }
 }
 async function load(frame, html) {
@@ -423,9 +759,12 @@ function frame() {
   document.body.append(el)
   return el
 }
+function heightFor(width) {
+  return width === 390 ? 844 : width === 768 ? 1024 : width === 1920 ? 1080 : 900
+}
 async function size(el, width) {
   el.style.width = width + 'px'
-  el.style.height = (width === 390 ? 844 : width === 768 ? 1024 : width === 1920 ? 1080 : 900) + 'px'
+  el.style.height = heightFor(width) + 'px'
   await pause()
 }
 export async function convert(page, opt, step, signal) {
@@ -441,10 +780,14 @@ export async function convert(page, opt, step, signal) {
       throw Error(
         'No static content. For a public JavaScript page, try Open file with a saved Chrome .mhtml archive.',
       )
-    const defaults = {},
+    const defaults = Object.create(null),
+      roots = [],
+      bank = new Map(),
+      prefix = opt.pageNumber > 1 ? 'p' + opt.pageNumber + '-' : '',
       rows = [],
       original = [],
-      widths = opt.fast ? [1440] : sizes
+      widths = opt.fast ? [1440] : sampleWidths(d, sizes, els.length),
+      needsUnits = !opt.fast && /\d(?:[sdl]?v[wh]|vmin|vmax)\b/i.test(page.css + page.body + page.markup)
     const faces = [...d.styleSheets].flatMap((s) =>
       [...s.cssRules].filter((r) => r.type === 5).map((r) => r.cssText),
     )
@@ -453,16 +796,28 @@ export async function convert(page, opt, step, signal) {
       step(width === widths[0] ? 1 : 3, width)
       await size(a, width)
       const measured = new Map()
+      const rootStyle = stylesFor(d.documentElement)
+      const base = stylesFor(blank.contentDocument.documentElement)
+      roots.push(decls(rootStyle, base))
+      measured.set(d.documentElement, rootStyle)
       const row = []
       for (let i = 0; i < els.length; i++) {
         const el = els[i],
           tag = el.localName
         if (!defaults[tag])
-          defaults[tag] = { ...baseStyles(blank.contentDocument, tag), _parent: defaults.body }
+          defaults[tag] = {
+            ...baseStyles(blank.contentDocument, tag, el.namespaceURI),
+            _parent: defaults.body,
+          }
         const full = stylesFor(el)
         measured.set(el, full)
         row.push({
           ...decls(full, defaults[tag], measured.get(el.parentElement)),
+          // Links lose navigation in the inert viewer, but keep their appearance
+          // both there and when the exported HTML is opened normally.
+          ...(tag === 'a' && el.hasAttribute('href')
+            ? { color: full.color, 'text-decoration-line': full['text-decoration-line'] }
+            : {}),
           ...decorations(el, full, defaults, blank.contentDocument),
         })
         if (i % 250 === 249) {
@@ -473,16 +828,37 @@ export async function convert(page, opt, step, signal) {
       rows.push(row)
       if (width === widths[0]) step(2, width)
       original.push(rects(els))
+      effects(d, els, row, bank, prefix)
+      if (needsUnits) measureUnits(a, els, row, width)
     }
     step(4)
-    const result = { ...page, ...buildMarkup(page, d, els, rows, [...new Set(faces)]), scores: [] }
+    const { output, order, cuts } = buildMarkup(
+      page,
+      d,
+      els,
+      rows,
+      [...new Set(faces)],
+      widths,
+      bank,
+      prefix,
+      roots,
+      a,
+      signal,
+    )
+    const result = { ...page, ...output, scores: [] }
     delete result.links
     await load(b, doc(result, true))
     for (const [index, width] of widths.entries()) {
       step(5, width)
       signal.throwIfAborted()
-      await size(b, width)
-      result.scores.push({ width, ...score(original[index], rects(nodes(b.contentDocument)), width) })
+      await Promise.all([size(a, width), size(b, width)])
+      const source = order.map((i) => original[index][i])
+      const targets = nodes(b.contentDocument)
+      const originals = order.map((i) => els[i])
+      const current = fit(result, originals, targets, source, width, cuts, index, signal)
+      if (!sizes.includes(width)) continue
+      current.scroll = await scrollScores(originals, targets, width, signal)
+      result.scores.push({ width, ...current })
     }
     return result
   } finally {

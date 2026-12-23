@@ -99,7 +99,7 @@ function info() {
   const privacy = route === 'privacy'
   const title = privacy ? 'Privacy policy' : 'Terms of use'
   root.innerHTML = `<main class="center"><article class="panel login">${brand}<h1>${title}</h1>
- ${privacy ? '<p>Google and Supabase handle sign-in. Profile details and sessions are used to identify your workspace. Feedback is sent to Supabase.</p><p>Pages you request are fetched through Cloudflare. Previews and exports may load images or fonts from their source. Use only public links without personal information or tokens.</p><p>Designs and edits stay in this browser, including after sign-out. Save to cloud uploads the chosen design, its preview and code to your private Supabase backups. Remove cloud copies through Designs. Clear browser site data to remove local copies.</p>' : '<p>Only rebuild public pages you own or have permission to reproduce. Respect copyright and privacy. Do not use a design to impersonate a service or collect credentials.</p><p>Exports are static visual approximations. Scripts, forms and authenticated content are excluded. Check rights to assets and inspect exported code before use.</p><p>Paid plans and checkout are demonstrations. No purchase is made.</p>'}
+ ${privacy ? '<p>Google and Supabase handle sign-in. Profile details and sessions are used to identify your workspace. Feedback is sent to Supabase.</p><p>Pages you request are fetched through Cloudflare. Previews and exports may load images or fonts from their source. Use only public links without personal information or tokens.</p><p>Designs and edits stay in this browser, including after sign-out. Save to cloud uploads the chosen design, its preview and code to your private Supabase backups. Remove cloud copies through Designs. Clear browser site data to remove local copies.</p>' : '<p>Only rebuild public pages you own or have permission to reproduce. Respect copyright and privacy. Do not use a design to impersonate a service or collect credentials.</p><p>Exports reconstruct public layouts and supported controls. Source scripts, forms and authenticated content are excluded. Check rights to assets and inspect exported code before use.</p><p>Paid plans and checkout are demonstrations. No purchase is made.</p>'}
  <a class="primary" href="/sign-in">Back to sign in</a></article></main>`
 }
 function quota() {
@@ -251,24 +251,82 @@ function showError(message) {
   $('#error').hidden = false
   $('#error').textContent = message
 }
-function choosePages(url, links, max, signal) {
+function choosePages(url, links, max, signal, inspect) {
   return new Promise((resolve) => {
     const m = modal(
       'Choose pages',
-      `<p>Linked pages on the same site. Select up to ${max} pages including the first one.</p><div class="choices">${[url, ...links].map((l, i) => `<label><input type="checkbox" value="${esc(l)}" ${i ? '' : 'checked disabled'}> ${esc(new URL(l).pathname)}</label>`).join('')}</div><button class="primary" id="multi">Build selected pages</button>`,
+      `<p>Select up to ${max} pages on this site, including the first. Select a linked page to find links inside it.</p>
+    <div class="choices"></div>
+    <p role="status" class="muted" id="discovery"></p>
+    <button id="deeper" class="choice">Find more links</button>
+    <button class="primary" id="multi">Build selected pages</button>`,
     )
-    let selected = null
+    let selected = null,
+      busy = false
+    const choices = $('.choices'),
+      deeper = $('#deeper'),
+      submit = $('#multi'),
+      status = $('#discovery')
+    const known = new Set(),
+      inspected = new Set([url])
+    const checked = () => [...choices.querySelectorAll('input:checked')].map((input) => input.value)
+    function add(list) {
+      for (const link of list) {
+        if (known.has(link) || known.size >= 150 || new URL(link).origin !== new URL(url).origin) continue
+        const item = document.createElement('label')
+        const box = document.createElement('input')
+        box.type = 'checkbox'
+        box.value = link
+        box.checked = box.disabled = link === url
+        item.append(box, ' ' + new URL(link).pathname)
+        choices.append(item)
+        known.add(link)
+      }
+    }
+    function refresh() {
+      const list = checked()
+      submit.disabled = busy || list.length > max
+      submit.textContent =
+        list.length > max ? 'Select up to ' + max + ' pages' : 'Build selected pages (' + list.length + ')'
+      deeper.hidden = inspected.size >= max || known.size >= 150 || !list.some((u) => !inspected.has(u))
+      deeper.disabled = busy || list.length > max
+    }
+    add([url, ...links])
+    refresh()
+    choices.onchange = refresh
     m.onclose = () => {
       m.onclose = null
       resolve(selected)
     }
     signal.addEventListener('abort', () => m.close(), { once: true })
-    $('#multi').onclick = () => {
-      const urls = all('.choices input:checked').map((e) => e.value)
-      if (urls.length > max) {
-        $('#multi').textContent = 'Select up to ' + max + ' pages'
-        return
+    deeper.onclick = async () => {
+      if (busy) return
+      busy = true
+      refresh()
+      const prior = known.size
+      let skipped = 0
+      for (const u of checked()) {
+        if (!m.open || signal.aborted) return
+        if (inspected.has(u) || inspected.size >= max) continue
+        inspected.add(u)
+        status.textContent = 'Reading ' + new URL(u).pathname + '…'
+        try {
+          const page = await inspect(u)
+          if (!m.open || signal.aborted) return
+          add(page.links)
+        } catch {
+          skipped++
+        }
       }
+      busy = false
+      refresh()
+      status.textContent =
+        known.size - prior + ' new links' + (skipped ? ' · ' + skipped + ' unavailable' : '')
+      if (known.size > prior) choices.children[prior]?.scrollIntoView({ block: 'nearest' })
+    }
+    submit.onclick = () => {
+      const urls = checked()
+      if (busy || urls.length > max) return
       selected = urls
       m.close()
     }
@@ -279,10 +337,10 @@ async function start(opt) {
     steps = [
       'Open the page',
       'Read the desktop design',
-      'Measure scroll positions',
+      'Identify content and controls',
       'Read the other screen sizes',
-      'Write clean code',
-      'Compare with the original',
+      'Generate HTML, CSS and motion',
+      'Compare and correct the design',
     ]
   const controller = new AbortController(),
     signal = controller.signal
@@ -336,9 +394,20 @@ async function start(opt) {
   }
   try {
     const first = await fetchPage(opt.url)
+    const cache = new Map([[first.url, first]])
+    const seen = new Set()
+    async function inspect(url) {
+      if (!cache.has(url)) {
+        const page = await fetchPage(url)
+        if (new URL(page.url).origin !== new URL(first.url).origin) throw Error('Off-site redirect.')
+        cache.set(url, page)
+      }
+      return cache.get(url)
+    }
     if (opt.whole) {
-      urls = await choosePages(first.url, first.links, Math.max(1, 5 - count()), signal)
+      urls = await choosePages(first.url, first.links, Math.max(1, 5 - count()), signal, inspect)
       if (!urls) {
+        controller.abort()
         build()
         return
       }
@@ -347,9 +416,13 @@ async function start(opt) {
       omitted = []
     for (const url of urls) {
       try {
-        const page = index ? await fetchPage(url) : first
-        if (new URL(page.url).origin !== new URL(first.url).origin) throw Error('Off-site redirect.')
-        pages.push(await convert(page, opt, step, signal))
+        const page = index ? await inspect(url) : first
+        if (seen.has(page.url)) throw Error('This page was already added.')
+        const result = await convert(page, { ...opt, pageNumber: pages.length + 1 }, step, signal)
+        result.requestedUrl = url
+        pages.push(result)
+        seen.add(page.url)
+        cache.delete(url)
       } catch (err) {
         if (!index || signal.aborted) throw err
         omitted.push(url)

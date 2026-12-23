@@ -1,3 +1,4 @@
+import { activateControls } from './rebuild.js'
 import { zipSync, strToU8 } from './vendor.js'
 const jsxAttrs = {
   class: 'className',
@@ -7,7 +8,10 @@ const jsxAttrs = {
   tabindex: 'tabIndex',
   viewbox: 'viewBox',
 }
-function component(html) {
+function component(html, interactive) {
+  const rootClass = html.match(/<html class="((?:p\d+-)?document)"/)?.[1] || ''
+  const lang = html.match(/<html[^>]* lang="([a-z0-9-]+)"/i)?.[1] || 'en'
+  const dir = html.match(/<html[^>]* dir="(ltr|rtl|auto)"/)?.[1] || 'auto'
   const t = document.createElement('template')
   t.innerHTML = html.replace(/^[\s\S]*?<body\b/i, '<div').replace(/<\/body>[\s\S]*$/i, '</div>')
   function render(el, depth) {
@@ -30,6 +34,7 @@ function component(html) {
         const key =
           jsxAttrs[name] ||
           (/^(aria-|data-)/.test(name) ? name : name.replace(/-([a-z])/g, (_, x) => x.toUpperCase()))
+        if (key === 'hidden' || key === 'open') return ' ' + key
         if (key === 'href')
           value = value
             .replace(/^(?:\.\/)?(page-\d+)\/index\.html/, '/$1')
@@ -46,23 +51,54 @@ function component(html) {
         : '>' + [...el.childNodes].map((e) => render(e, depth + 1)).join('') + '</' + tag + '>')
     )
   }
+  const client = interactive ? '"use client";\nimport { useRef, useEffect } from "react";\n' : ''
+  const hook = interactive
+    ? '  const root=useRef(null);\n  useEffect(() => activate(root.current), []);\n'
+    : ''
+  const behavior = interactive ? '\nconst activate = ' + activateControls.toString() + ';\n' : ''
   return (
-    'import "./styles.css";\n\nexport default function Page() {\n  return (\n    <div className="relative min-h-screen">\n      ' +
+    client +
+    'import "./styles.css";\n' +
+    behavior +
+    '\nexport default function Page() {\n' +
+    hook +
+    '  return (\n    <div ' +
+    (interactive ? 'ref={root} ' : '') +
+    'lang="' +
+    lang +
+    '" dir="' +
+    dir +
+    '" className="' +
+    rootClass +
+    ' min-h-screen">\n      ' +
     render(t.content.firstElementChild, 3) +
     '\n    </div>\n  );\n}\n'
   )
 }
 function linkPages(page, pages, i, next) {
-  let value = page.html
-  pages.forEach((p, j) => {
+  return page.html.replace(/\bhref="(https:\/\/[^"]+)"/g, (attr, raw) => {
+    const [url, hash] = raw.replaceAll('&amp;', '&').split('#')
+    const j = pages.findIndex((p) => p.url === url || p.requestedUrl === url)
+    if (j < 0) return attr
+    let part = ''
+    if (hash) {
+      let name = hash
+      try {
+        name = decodeURIComponent(hash)
+      } catch {}
+      const pair =
+        Array.isArray(pages[j].fragments) &&
+        pages[j].fragments.find((pair) => Array.isArray(pair) && pair[0] === name)
+      if (!pair || typeof pair[1] !== 'string' || !/^(?:p\d+-)?part-\d+$/.test(pair[1])) return attr
+      part = '#' + pair[1]
+    }
     const path = next
       ? j
         ? '/page-' + (j + 1)
         : '/'
       : (i ? '../' : '') + (j ? 'page-' + (j + 1) + '/' : '') + 'index.html'
-    value = value.replaceAll('href="' + p.url.replaceAll('&', '&amp;') + '"', 'href="' + path + '"')
+    return 'href="' + path + part + '"'
   })
-  return value
 }
 export function archive(design, next) {
   const files = {}
@@ -100,11 +136,18 @@ export function archive(design, next) {
   }
   design.pages.forEach((page, i) => {
     const folder = (next ? 'app/' : '') + (i ? 'page-' + (i + 1) + '/' : '')
-    const html = linkPages(page, design.pages, i, next)
+    let html = linkPages(page, design.pages, i, next)
+    const interactive =
+      /<(?:button|[a-z][^>]*\brole="(?:button|tab)")[^>]*\baria-controls="/i.test(html) || page.controls > 0
     if (next) {
-      add(folder + 'page.jsx', component(html))
+      add(folder + 'page.jsx', component(html, interactive))
       add(folder + 'styles.css', page.code)
     } else {
+      if (interactive) {
+        const script = '<script defer src="interactions.js"></script>'
+        html = html.includes('</head>') ? html.replace('</head>', '  ' + script + '\n</head>') : html + script
+        add(folder + 'interactions.js', '(' + activateControls.toString() + ')(document);\n')
+      }
       add(folder + 'index.html', html)
       add(folder + 'style.css', page.code)
     }

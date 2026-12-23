@@ -83,8 +83,13 @@ async function decode(row) {
     )
     check(!p.failed || Number.isInteger(p.failed))
     // Treat stored client content as untrusted, including the original preview.
-    const original = parsePage({ url: p.url, html: '<body' + p.body + '>' + p.markup + '</body>' })
+    const original = parsePage({
+      url: p.url,
+      html:
+        '<html' + (typeof p.root === 'string' ? p.root : '') + '><body' + p.body + '>' + p.markup + '</body>',
+    })
     p.markup = original.markup
+    p.root = original.root
     p.body = original.body
     p.css = p.css.replace(/<\/style/gi, '<\\/style')
   }

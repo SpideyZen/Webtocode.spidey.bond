@@ -198,6 +198,18 @@
   padding: 15px 3px;
   gap: 8px;
 }
+.stats .play {
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 9px;
+  color: var(--green);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.stats .play[aria-pressed='true'] {
+  background: var(--green);
+  color: #04150c;
+}
 .stats a {
   text-decoration: underline;
   margin-left: auto;
